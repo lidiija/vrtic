@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dugovanja</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Pregled dospelih dugovanja</h2>
+
+    <h3>Ukupno dospelo dugovanje</h3>
+    <h2>{{ ukupno_dugovanje }} RSD</h2>
+
+    <hr>
+
+    <h3>Dospele neplaćene fakture</h3>
+
+    {% if fakture %}
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra fakture</th>
+            <th>Šifra ugovora</th>
+            <th>Datum izdavanja</th>
+            <th>Datum dospeća</th>
+            <th>Iznos (RSD)</th>
+            <th>Broj dana kašnjenja</th>
+            <th>Status</th>
+        </tr>
+
+        {% for faktura in fakture %}
+        <tr>
+            <td>{{ faktura.sifra_fakture }}</td>
+            <td>{{ faktura.sifra_ugovora }}</td>
+            <td>{{ faktura.datum_izdavanja }}</td>
+            <td>{{ faktura.datum_dospeca }}</td>
+            <td>{{ faktura.iznos }}</td>
+            <td>{{ (danas - faktura.datum_dospeca).days }}</td>
+            <td>{{ faktura.status_fakture }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+
+    <p>Trenutno nema dospelih neplaćenih faktura.</p>
+
+    {% endif %}
+
+    <br>
+    <a href="/">Povratak na početnu stranu</a>
+
+</body>
+</html>

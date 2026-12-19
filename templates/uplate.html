@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Uplate</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija uplata</h2>
+
+    <h3>Unos nove uplate</h3>
+
+    {% if fakture %}
+    <form method="POST" action="/uplate">
+
+        <label>Faktura:</label>
+        <select name="sifra_fakture" required>
+            {% for faktura in fakture %}
+            <option value="{{ faktura.sifra_fakture }}">
+                Faktura broj {{ faktura.sifra_fakture }}
+                - {{ faktura.iznos }} RSD
+            </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Datum uplate:</label>
+        <input type="date" name="datum_uplate" required>
+        <br><br>
+
+        <label>Način plaćanja:</label>
+        <select name="nacin_placanja" required>
+            <option value="Gotovina">Gotovina</option>
+            <option value="Uplata na račun">Uplata na račun</option>
+            <option value="Kartica">Kartica</option>
+        </select>
+        <br><br>
+
+        <button type="submit">Evidentiraj uplatu</button>
+
+    </form>
+    {% else %}
+        <p>Nema neplaćenih faktura.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Pregled svih uplata</h3>
+    <h3>Pretraga i filtriranje uplata</h3>
+
+<form method="GET" action="/uplate">
+
+    <label>Šifra fakture:</label>
+    <input type="number" name="sifra_fakture"
+           min="1" value="{{ sifra_fakture }}">
+
+    <br><br>
+
+    <label>Način plaćanja:</label>
+    <select name="nacin_placanja">
+        <option value="">Svi načini plaćanja</option>
+
+        <option value="Gotovina"
+            {% if nacin_placanja_filter == "Gotovina" %}selected{% endif %}>
+            Gotovina
+        </option>
+
+        <option value="Uplata na račun"
+            {% if nacin_placanja_filter == "Uplata na račun" %}selected{% endif %}>
+            Uplata na račun
+        </option>
+
+        <option value="Kartica"
+            {% if nacin_placanja_filter == "Kartica" %}selected{% endif %}>
+            Kartica
+        </option>
+    </select>
+
+    <br><br>
+
+    <label>Datum uplate od:</label>
+    <input type="date" name="datum_od" value="{{ datum_od }}">
+
+    <br><br>
+
+    <label>Datum uplate do:</label>
+    <input type="date" name="datum_do" value="{{ datum_do }}">
+
+    <br><br>
+
+    <button type="submit">Pretraži</button>
+    <a href="/uplate">Poništi filtere</a>
+
+</form>
+
+<hr>
+
+    {% if uplate %}
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra uplate</th>
+            <th>Šifra fakture</th>
+            <th>Iznos (RSD)</th>
+            <th>Datum uplate</th>
+            <th>Način plaćanja</th>
+        </tr>
+
+        {% for uplata, faktura in uplate %}
+        <tr>
+            <td>{{ uplata.sifra_uplate }}</td>
+            <td>{{ faktura.sifra_fakture }}</td>
+            <td>{{ faktura.iznos }}</td>
+            <td>{{ uplata.datum_uplate }}</td>
+            <td>{{ uplata.nacin_placanja }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>Još nema evidentiranih uplata.</p>
+    {% endif %}
+
+    <br>
+    <a href="/">Povratak na početnu stranu</a>
+
+</body>
+</html>

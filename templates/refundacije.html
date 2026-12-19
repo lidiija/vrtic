@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Refundacije</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija refundacija</h2>
+
+    <h3>Unos nove refundacije</h3>
+
+    {% if uplate %}
+    <form method="POST" action="/refundacije">
+
+        <label>Uplata:</label>
+        <select name="sifra_uplate" required>
+            {% for uplata, faktura in uplate %}
+            <option value="{{ uplata.sifra_uplate }}">
+                Uplata broj {{ uplata.sifra_uplate }}
+                - Faktura {{ faktura.sifra_fakture }}
+                - {{ faktura.iznos }} RSD
+            </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Datum refundacije:</label>
+        <input type="date" name="datum_refundacije" required>
+        <br><br>
+
+        <label>Iznos refundacije (RSD):</label>
+        <input type="number" name="iznos_refundacije"
+               min="0.01" step="0.01" required>
+        <br><br>
+
+        <label>Razlog:</label>
+        <input type="text" name="razlog" maxlength="255">
+        <br><br>
+
+        <button type="submit">Evidentiraj refundaciju</button>
+
+    </form>
+    {% else %}
+        <p>Nema evidentiranih uplata.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Pregled svih refundacija</h3>
+    <h3>Pretraga i filtriranje refundacija</h3>
+
+<form method="GET" action="/refundacije">
+
+    <label>Šifra uplate:</label>
+    <input type="number" name="sifra_uplate"
+           min="1" value="{{ sifra_uplate }}">
+
+    <br><br>
+
+    <label>Datum refundacije od:</label>
+    <input type="date" name="datum_od" value="{{ datum_od }}">
+
+    <br><br>
+
+    <label>Datum refundacije do:</label>
+    <input type="date" name="datum_do" value="{{ datum_do }}">
+
+    <br><br>
+
+    <button type="submit">Pretraži</button>
+    <a href="/refundacije">Poništi filtere</a>
+
+</form>
+
+<hr>
+
+    {% if refundacije %}
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra refundacije</th>
+            <th>Šifra uplate</th>
+            <th>Šifra fakture</th>
+            <th>Datum refundacije</th>
+            <th>Iznos (RSD)</th>
+            <th>Razlog</th>
+        </tr>
+
+        {% for refundacija, uplata, faktura in refundacije %}
+        <tr>
+            <td>{{ refundacija.sifra_refundacije }}</td>
+            <td>{{ uplata.sifra_uplate }}</td>
+            <td>{{ faktura.sifra_fakture }}</td>
+            <td>{{ refundacija.datum_refundacije }}</td>
+            <td>{{ refundacija.iznos_refundacije }}</td>
+            <td>{{ refundacija.razlog }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>Još nema evidentiranih refundacija.</p>
+    {% endif %}
+
+    <br>
+    <a href="/">Povratak na početnu stranu</a>
+
+</body>
+</html>
