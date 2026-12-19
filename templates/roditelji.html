@@ -8,6 +8,12 @@
     <p>Unos, pregled i evidencija podataka o roditeljima dece.</p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos novog roditelja</h2>
 
@@ -49,6 +55,7 @@
                 <th>Telefon</th>
                 <th>Email</th>
                 <th>Adresa</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -62,6 +69,14 @@
                 <td>{{ roditelj.telefon }}</td>
                 <td>{{ roditelj.email }}</td>
                 <td>{{ roditelj.adresa }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('ukloni_roditelja') }}"
+                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovog roditelja?');">
+                        <input type="hidden" name="sifra_roditelja"
+                               value="{{ roditelj.sifra_roditelja }}">
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

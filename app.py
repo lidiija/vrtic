@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
 from sqlalchemy import text
 from models import (
     db, Roditelj, Dete, RoditeljDete,
@@ -11,6 +11,8 @@ from models import (
 
 app = Flask(__name__)
 
+app.secret_key = "vrtic-pcelica-tajni-kljuc-2026"
+
 app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:@localhost:3306/vrtic"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -18,7 +20,7 @@ db.init_app(app)
 
 with app.app_context():
     db.create_all()
-    
+
 @app.route("/")
 def pocetna():
     return render_template("index.html")
@@ -55,6 +57,34 @@ def roditelji():
         "roditelji.html",
         roditelji=svi_roditelji
     )
+
+@app.route("/ukloni-roditelja", methods=["POST"])
+def ukloni_roditelja():
+
+    sifra = int(request.form["sifra_roditelja"])
+
+    roditelj = db.session.get(Roditelj, sifra)
+
+    if roditelj is None:
+        flash("Izabrani roditelj ne postoji.")
+        return redirect(url_for("roditelji"))
+
+    veza = RoditeljDete.query.filter_by(
+        sifra_roditelja=sifra
+    ).first()
+
+    if veza:
+        flash("Roditelj ne može biti uklonjen jer je povezan sa jednim ili više dece.")
+
+        return redirect(url_for("roditelji"))
+
+    db.session.delete(roditelj)
+    db.session.commit()
+
+    flash("Roditelj je uspešno uklonjen.")
+
+    return redirect(url_for("roditelji"))
+
 
 @app.route("/deca", methods=["GET", "POST"])
 def deca():
@@ -107,6 +137,49 @@ def roditelj_dete():
         deca=sva_deca,
         veze=sve_veze
     )
+
+
+@app.route("/ukloni-vezu", methods=["POST"])
+def ukloni_vezu():
+
+    sifra_roditelja = int(request.form["sifra_roditelja"])
+    sifra_deteta = int(request.form["sifra_deteta"])
+
+    veza = RoditeljDete.query.filter_by(
+        sifra_roditelja=sifra_roditelja,
+        sifra_deteta=sifra_deteta
+    ).first()
+
+    if veza is None:
+        flash("Izabrana veza ne postoji.")
+        return redirect(url_for("roditelj_dete"))
+
+    evidencija = EvidencijaPrisustva.query.filter_by(
+        sifra_roditelja=sifra_roditelja,
+        sifra_deteta=sifra_deteta
+    ).first()
+
+    odsustvo = NajavaOdsustva.query.filter_by(
+        sifra_roditelja=sifra_roditelja,
+        sifra_deteta=sifra_deteta
+    ).first()
+
+    prijava = PrijavaZaUpis.query.filter_by(
+        sifra_roditelja=sifra_roditelja,
+        sifra_deteta=sifra_deteta
+    ).first()
+
+    if evidencija or odsustvo or prijava:
+        flash("Veza ne može biti uklonjena jer postoje prijave za upis, evidencije prisustva ili odsustva.")
+        return redirect(url_for("roditelj_dete"))
+
+    db.session.delete(veza)
+    db.session.commit()
+
+    flash("Veza roditelja i deteta je uspešno uklonjena.")
+    return redirect(url_for("roditelj_dete"))
+
+
 
 @app.route("/prijave", methods=["GET", "POST"])
 def prijave():
@@ -192,6 +265,32 @@ def zaposleni():
         "zaposleni.html",
         zaposleni=svi_zaposleni
     )
+
+@app.route("/ukloni-zaposlenog", methods=["POST"])
+def ukloni_zaposlenog():
+
+    sifra = int(request.form["sifra_zaposlenog"])
+
+    zaposleni = Zaposleni.query.get(sifra)
+
+    if zaposleni is None:
+        flash("Izabrani zaposleni ne postoji.")
+        return redirect(url_for("zaposleni"))
+
+    prijava = PrijavaZaUpis.query.filter_by(
+        sifra_zaposlenog=sifra
+    ).first()
+
+    if prijava:
+        flash("Zaposleni ne može biti uklonjen jer je povezan sa prijavom za upis.")
+        return redirect(url_for("zaposleni"))
+
+    db.session.delete(zaposleni)
+    db.session.commit()
+
+    flash("Zaposleni je uspešno uklonjen.")
+    return redirect(url_for("zaposleni"))
+
 
 @app.route("/odluke", methods=["GET", "POST"])
 def odluke():
