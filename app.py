@@ -18,11 +18,10 @@ db.init_app(app)
 
 with app.app_context():
     db.create_all()
-
-
+    
 @app.route("/")
 def pocetna():
-    return "Informacioni sistem vrtica"
+    return render_template("index.html")
 
 
 @app.route("/test-baza")

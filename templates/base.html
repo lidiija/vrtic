@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informacioni sistem vrtića Pčelica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1><h1>Vrtić Pčelica</h1></h1>
+        <nav>
+            <a href="{{ url_for('pocetna') }}">Početna</a>
+            <a href="{{ url_for('roditelji') }}">Roditelji</a>
+            <a href="{{ url_for('deca') }}">Deca</a>
+            <a href="{{ url_for('roditelj_dete') }}">Roditelj – dete</a>
+            <a href="{{ url_for('prijave') }}">Prijave za upis</a>
+            <a href="{{ url_for('kapaciteti') }}">Kapacitet</a>
+            <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+            <a href="{{ url_for('odluke') }}">Odluke</a>
+            <a href="{{ url_for('ugovori') }}">Ugovori</a>
+            <a href="{{ url_for('prisustvo') }}">Prisustvo</a>
+            <a href="{{ url_for('odsustva') }}">Odsustvo</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>
