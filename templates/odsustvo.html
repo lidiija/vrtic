@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Najava odsustva</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Najava odsustva deteta</h2>
+
+    <h3>Unos najave odsustva</h3>
+
+    <form method="POST" action="/odsustva">
+
+        <label>Roditelj i dete:</label>
+        <select name="veza" required>
+            {% for veza in veze %}
+                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
+                    {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
+                    - {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Datum od:</label>
+        <input type="date" name="datum_od" required>
+
+        <br><br>
+
+        <label>Datum do:</label>
+        <input type="date" name="datum_do" required>
+
+        <br><br>
+
+        <label>Razlog odsustva:</label>
+        <textarea name="razlog"></textarea>
+
+        <br><br>
+
+        <button type="submit">Sačuvaj najavu</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak najava odsustva</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra najave</th>
+            <th>Roditelj</th>
+            <th>Dete</th>
+            <th>Datum od</th>
+            <th>Datum do</th>
+            <th>Razlog</th>
+        </tr>
+
+        {% for odsustvo in odsustva %}
+        <tr>
+            <td>{{ odsustvo.sifra_najave }}</td>
+            <td>{{ odsustvo.sifra_roditelja }}</td>
+            <td>{{ odsustvo.sifra_deteta }}</td>
+            <td>{{ odsustvo.datum_od }}</td>
+            <td>{{ odsustvo.datum_do }}</td>
+            <td>{{ odsustvo.razlog }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

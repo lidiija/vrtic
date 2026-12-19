@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kapacitet vrtića</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija kapaciteta</h2>
+
+    <h3>Unos nove grupe</h3>
+
+    <form method="POST" action="/kapaciteti">
+
+        <label>Naziv grupe:</label>
+        <input type="text" name="naziv_grupe" required>
+        <br><br>
+
+        <label>Broj mesta:</label>
+        <input type="number" name="broj_mesta" min="1" required>
+        <br><br>
+
+        <label>Opis:</label>
+        <textarea name="opis"></textarea>
+        <br><br>
+
+        <button type="submit">Sačuvaj grupu</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak grupa</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra kapaciteta</th>
+            <th>Naziv grupe</th>
+            <th>Broj mesta</th>
+            <th>Opis</th>
+        </tr>
+
+        {% for kapacitet in kapaciteti %}
+        <tr>
+            <td>{{ kapacitet.sifra_kapaciteta }}</td>
+            <td>{{ kapacitet.naziv_grupe }}</td>
+            <td>{{ kapacitet.broj_mesta }}</td>
+            <td>{{ kapacitet.opis }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Prijava za upis</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Prijava za upis deteta</h2>
+
+    <form method="POST" action="/prijave">
+
+        <label>Roditelj i dete:</label>
+        <select name="veza" required>
+            {% for veza in veze %}
+                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
+                    {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
+                    - {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Datum prijave:</label>
+        <input type="date" name="datum_prijave" required>
+
+        <br><br>
+
+        <label>Status prijave:</label>
+        <select name="status_prijave" required>
+            <option value="Na čekanju">Na čekanju</option>
+            <option value="Odobrena">Odobrena</option>
+            <option value="Odbijena">Odbijena</option>
+        </select>
+
+        <br><br>
+
+        <label>Kapacitet / grupa:</label>
+        <select name="sifra_kapaciteta" required>
+            {% for kapacitet in kapaciteti %}
+                <option value="{{ kapacitet.sifra_kapaciteta }}">
+                    {{ kapacitet.naziv_grupe }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Zaposleni:</label>
+        <select name="sifra_zaposlenog" required>
+            {% for zaposleni in zaposleni %}
+                <option value="{{ zaposleni.sifra_zaposlenog }}">
+                    {{ zaposleni.ime }} {{ zaposleni.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Napomena:</label>
+        <textarea name="napomena"></textarea>
+
+        <br><br>
+
+        <button type="submit">Sačuvaj prijavu</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak prijava</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra prijave</th>
+            <th>Datum</th>
+            <th>Status</th>
+            <th>Napomena</th>
+        </tr>
+
+        {% for prijava in prijave %}
+        <tr>
+            <td>{{ prijava.sifra_prijave }}</td>
+            <td>{{ prijava.datum_prijave }}</td>
+            <td>{{ prijava.status_prijave }}</td>
+            <td>{{ prijava.napomena }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

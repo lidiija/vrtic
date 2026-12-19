@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Povezivanje roditelja i dece</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Povezivanje roditelja i dece</h2>
+
+    <h3>Dodavanje veze</h3>
+
+    <form method="POST" action="/roditelj-dete">
+
+        <label>Roditelj:</label>
+        <select name="sifra_roditelja" required>
+            {% for roditelj in roditelji %}
+                <option value="{{ roditelj.sifra_roditelja }}">
+                    {{ roditelj.ime }} {{ roditelj.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Dete:</label>
+        <select name="sifra_deteta" required>
+            {% for dete in deca %}
+                <option value="{{ dete.sifra_deteta }}">
+                    {{ dete.ime }} {{ dete.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <button type="submit">Poveži roditelja i dete</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Postojeće veze</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Roditelj</th>
+            <th>Dete</th>
+        </tr>
+
+        {% for veza in veze %}
+        <tr>
+            <td>{{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}</td>
+            <td>{{ veza.dete.ime }} {{ veza.dete.prezime }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

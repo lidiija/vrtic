@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Evidencija roditelja</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija roditelja</h2>
+
+    <h3>Unos novog roditelja</h3>
+
+    <form method="POST" action="/roditelji">
+
+        <label>Ime:</label>
+        <input type="text" name="ime" required>
+        <br><br>
+
+        <label>Prezime:</label>
+        <input type="text" name="prezime" required>
+        <br><br>
+
+        <label>JMBG:</label>
+        <input type="text" name="jmbg" maxlength="13" required>
+        <br><br>
+
+        <label>Telefon:</label>
+        <input type="text" name="telefon">
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email">
+        <br><br>
+
+        <label>Adresa:</label>
+        <input type="text" name="adresa">
+        <br><br>
+
+        <button type="submit">Sačuvaj roditelja</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak roditelja</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra roditelja</th>
+            <th>Ime</th>
+            <th>Prezime</th>
+            <th>JMBG</th>
+            <th>Telefon</th>
+            <th>Email</th>
+            <th>Adresa</th>
+        </tr>
+
+        {% for roditelj in roditelji %}
+        <tr>
+            <td>{{ roditelj.sifra_roditelja }}</td>
+            <td>{{ roditelj.ime }}</td>
+            <td>{{ roditelj.prezime }}</td>
+            <td>{{ roditelj.jmbg }}</td>
+            <td>{{ roditelj.telefon }}</td>
+            <td>{{ roditelj.email }}</td>
+            <td>{{ roditelj.adresa }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

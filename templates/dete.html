@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Evidencija dece</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija dece</h2>
+
+    <h3>Unos novog deteta</h3>
+
+    <form method="POST" action="/deca">
+
+        <label>Ime:</label>
+        <input type="text" name="ime" required>
+        <br><br>
+
+        <label>Prezime:</label>
+        <input type="text" name="prezime" required>
+        <br><br>
+
+        <label>JMBG:</label>
+        <input type="text" name="jmbg" maxlength="13" required>
+        <br><br>
+
+        <label>Datum rođenja:</label>
+        <input type="date" name="datum_rodjenja" required>
+        <br><br>
+
+        <label>Pol:</label>
+        <input type="text" name="pol">
+        <br><br>
+
+        <label>Adresa:</label>
+        <input type="text" name="adresa">
+        <br><br>
+
+        <button type="submit">Sačuvaj dete</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak dece</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra deteta</th>
+            <th>Ime</th>
+            <th>Prezime</th>
+            <th>JMBG</th>
+            <th>Datum rođenja</th>
+            <th>Pol</th>
+            <th>Adresa</th>
+        </tr>
+
+        {% for dete in deca %}
+        <tr>
+            <td>{{ dete.sifra_deteta }}</td>
+            <td>{{ dete.ime }}</td>
+            <td>{{ dete.prezime }}</td>
+            <td>{{ dete.jmbg }}</td>
+            <td>{{ dete.datum_rodjenja }}</td>
+            <td>{{ dete.pol }}</td>
+            <td>{{ dete.adresa }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Odluke o upisu</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija odluka o upisu</h2>
+
+    <h3>Unos nove odluke</h3>
+
+    <form method="POST" action="/odluke">
+
+        <label>Prijava:</label>
+        <select name="sifra_prijave" required>
+            {% for prijava in prijave %}
+                <option value="{{ prijava.sifra_prijave }}">
+                    Prijava broj {{ prijava.sifra_prijave }}
+                    - {{ prijava.status_prijave }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Datum odluke:</label>
+        <input type="date" name="datum_odluke" required>
+
+        <br><br>
+
+        <label>Status odluke:</label>
+        <select name="status_odluke" required>
+            <option value="Odobrena">Odobrena</option>
+            <option value="Odbijena">Odbijena</option>
+        </select>
+
+        <br><br>
+
+        <label>Razlog odbijanja:</label>
+        <input type="text" name="razlog_odbijanja">
+
+        <br><br>
+
+        <label>Obrazloženje:</label>
+        <textarea name="obrazlozenje"></textarea>
+
+        <br><br>
+
+        <button type="submit">Sačuvaj odluku</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak odluka</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra odluke</th>
+            <th>Šifra prijave</th>
+            <th>Datum odluke</th>
+            <th>Status odluke</th>
+            <th>Razlog odbijanja</th>
+            <th>Obrazloženje</th>
+        </tr>
+
+        {% for odluka in odluke %}
+        <tr>
+            <td>{{ odluka.sifra_odluke }}</td>
+            <td>{{ odluka.sifra_prijave }}</td>
+            <td>{{ odluka.datum_odluke }}</td>
+            <td>{{ odluka.status_odluke }}</td>
+            <td>{{ odluka.razlog_odbijanja }}</td>
+            <td>{{ odluka.obrazlozenje }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

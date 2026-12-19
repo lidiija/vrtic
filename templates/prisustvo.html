@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Evidencija prisustva</title>
+</head>
+<body>
+
+    <h1>Informacioni sistem vrtića</h1>
+    <h2>Evidencija prisustva dece</h2>
+
+    <h3>Unos prisustva</h3>
+
+    <form method="POST" action="/prisustvo">
+
+        <label>Roditelj i dete:</label>
+        <select name="veza" required>
+            {% for veza in veze %}
+                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
+                    {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
+                    - {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Datum:</label>
+        <input type="date" name="datum" required>
+
+        <br><br>
+
+        <label>Status prisustva:</label>
+        <select name="status_prisustva" required>
+            <option value="Prisutno">Prisutno</option>
+            <option value="Odsutno">Odsutno</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Sačuvaj evidenciju</button>
+
+    </form>
+
+    <hr>
+
+    <h3>Spisak prisustva</h3>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Šifra evidencije</th>
+            <th>Roditelj</th>
+            <th>Dete</th>
+            <th>Datum</th>
+            <th>Status prisustva</th>
+        </tr>
+
+        {% for evidencija in evidencije %}
+        <tr>
+            <td>{{ evidencija.sifra_evidencije }}</td>
+            <td>{{ evidencija.sifra_roditelja }}</td>
+            <td>{{ evidencija.sifra_deteta }}</td>
+            <td>{{ evidencija.datum }}</td>
+            <td>{{ evidencija.status_prisustva }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>
