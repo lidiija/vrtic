@@ -1,17 +1,19 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Evidencija ugovora</title>
-</head>
-<body>
 
-    <h1>Informacioni sistem vrtića</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
     <h2>Evidencija ugovora</h2>
+    <p>
+        Evidencija ugovora o upisu dece u vrtić Pčelica.
+    </p>
+</section>
 
-    <h3>Unos novog ugovora</h3>
+<section class="modules">
+    <h2>Unos novog ugovora</h2>
 
-    <form method="POST" action="/ugovori">
+    <form method="POST" action="/ugovori" class="data-form">
 
         <label>Odluka o upisu:</label>
         <select name="sifra_odluke" required>
@@ -24,22 +26,14 @@
             {% endfor %}
         </select>
 
-        <br><br>
-
         <label>Datum zaključenja:</label>
         <input type="date" name="datum_zakljucenja" required>
-
-        <br><br>
 
         <label>Datum početka:</label>
         <input type="date" name="datum_pocetka" required>
 
-        <br><br>
-
         <label>Datum završetka:</label>
         <input type="date" name="datum_zavrsetka">
-
-        <br><br>
 
         <label>Status ugovora:</label>
         <select name="status_ugovora" required>
@@ -48,45 +42,44 @@
             <option value="Raskinut">Raskinut</option>
         </select>
 
-        <br><br>
-
         <label>Napomena:</label>
         <textarea name="napomena"></textarea>
-
-        <br><br>
 
         <button type="submit">Sačuvaj ugovor</button>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Spisak ugovora</h2>
 
-    <h3>Spisak ugovora</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Šifra ugovora</th>
+                <th>Šifra odluke</th>
+                <th>Datum zaključenja</th>
+                <th>Datum početka</th>
+                <th>Datum završetka</th>
+                <th>Status</th>
+                <th>Napomena</th>
+            </tr>
+        </thead>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Šifra ugovora</th>
-            <th>Šifra odluke</th>
-            <th>Datum zaključenja</th>
-            <th>Datum početka</th>
-            <th>Datum završetka</th>
-            <th>Status</th>
-            <th>Napomena</th>
-        </tr>
-
-        {% for ugovor in ugovori %}
-        <tr>
-            <td>{{ ugovor.sifra_ugovora }}</td>
-            <td>{{ ugovor.sifra_odluke }}</td>
-            <td>{{ ugovor.datum_zakljucenja }}</td>
-            <td>{{ ugovor.datum_pocetka }}</td>
-            <td>{{ ugovor.datum_zavrsetka }}</td>
-            <td>{{ ugovor.status_ugovora }}</td>
-            <td>{{ ugovor.napomena }}</td>
-        </tr>
-        {% endfor %}
-
+        <tbody>
+            {% for ugovor in ugovori %}
+            <tr>
+                <td>{{ ugovor.sifra_ugovora }}</td>
+                <td>{{ ugovor.sifra_odluke }}</td>
+                <td>{{ ugovor.datum_zakljucenja }}</td>
+                <td>{{ ugovor.datum_pocetka }}</td>
+                <td>{{ ugovor.datum_zavrsetka or "-" }}</td>
+                <td>{{ ugovor.status_ugovora }}</td>
+                <td>{{ ugovor.napomena or "-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</section>
 
-</body>
-</html>
+{% endblock %}

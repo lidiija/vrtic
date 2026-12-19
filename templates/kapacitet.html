@@ -1,56 +1,58 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Kapacitet vrtića</title>
-</head>
-<body>
 
-    <h1>Informacioni sistem vrtića</h1>
-    <h2>Evidencija kapaciteta</h2>
+{% extends "base.html" %}
 
-    <h3>Unos nove grupe</h3>
+{% block content %}
 
-    <form method="POST" action="/kapaciteti">
+<section class="welcome">
+    <h2>Evidencija kapaciteta vrtića</h2>
+    <p>
+        Upravljanje grupama i pregled raspoloživih mesta u vrtiću Pčelica.
+    </p>
+</section>
+
+<section class="modules">
+    <h2>Unos nove grupe</h2>
+
+    <form method="POST" action="/kapaciteti" class="data-form">
 
         <label>Naziv grupe:</label>
         <input type="text" name="naziv_grupe" required>
-        <br><br>
 
         <label>Broj mesta:</label>
         <input type="number" name="broj_mesta" min="1" required>
-        <br><br>
 
         <label>Opis:</label>
         <textarea name="opis"></textarea>
-        <br><br>
 
         <button type="submit">Sačuvaj grupu</button>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Spisak grupa</h2>
 
-    <h3>Spisak grupa</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Šifra kapaciteta</th>
+                <th>Naziv grupe</th>
+                <th>Broj mesta</th>
+                <th>Opis</th>
+            </tr>
+        </thead>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Šifra kapaciteta</th>
-            <th>Naziv grupe</th>
-            <th>Broj mesta</th>
-            <th>Opis</th>
-        </tr>
-
-        {% for kapacitet in kapaciteti %}
-        <tr>
-            <td>{{ kapacitet.sifra_kapaciteta }}</td>
-            <td>{{ kapacitet.naziv_grupe }}</td>
-            <td>{{ kapacitet.broj_mesta }}</td>
-            <td>{{ kapacitet.opis }}</td>
-        </tr>
-        {% endfor %}
-
+        <tbody>
+            {% for kapacitet in kapaciteti %}
+            <tr>
+                <td>{{ kapacitet.sifra_kapaciteta }}</td>
+                <td>{{ kapacitet.naziv_grupe }}</td>
+                <td>{{ kapacitet.broj_mesta }}</td>
+                <td>{{ kapacitet.opis }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</section>
 
-</body>
-</html>
+{% endblock %}

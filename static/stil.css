@@ -87,3 +87,69 @@ main {
 .module-list a:hover {
     background-color: #c9e3d8;
 }
+
+
+.data-form {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 12px;
+    max-width: 650px;
+    align-items: center;
+}
+
+.data-form label {
+    font-weight: bold;
+}
+
+.data-form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+}
+
+.data-form button {
+    grid-column: 2;
+    padding: 12px;
+    background-color: #286b57;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.data-form button:hover {
+    background-color: #1d5141;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: white;
+}
+
+.data-table th,
+.data-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+.data-table th {
+    background-color: #286b57;
+    color: white;
+}
+
+.data-table tr:nth-child(even) {
+    background-color: #f2f7f4;
+}
+
+
+.data-form select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+    background-color: white;
+}

@@ -1,74 +1,71 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Evidencija dece</title>
-</head>
-<body>
 
-    <h1>Informacioni sistem vrtića</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
     <h2>Evidencija dece</h2>
+    <p>Unos i pregled podataka o deci upisanoj u vrtić.</p>
+</section>
 
-    <h3>Unos novog deteta</h3>
+<section class="modules">
+    <h2>Unos novog deteta</h2>
 
-    <form method="POST" action="/deca">
+    <form method="POST" action="{{ url_for('deca') }}" class="data-form">
 
         <label>Ime:</label>
         <input type="text" name="ime" required>
-        <br><br>
 
         <label>Prezime:</label>
         <input type="text" name="prezime" required>
-        <br><br>
 
         <label>JMBG:</label>
         <input type="text" name="jmbg" maxlength="13" required>
-        <br><br>
 
         <label>Datum rođenja:</label>
         <input type="date" name="datum_rodjenja" required>
-        <br><br>
 
         <label>Pol:</label>
         <input type="text" name="pol">
-        <br><br>
 
         <label>Adresa:</label>
         <input type="text" name="adresa">
-        <br><br>
 
         <button type="submit">Sačuvaj dete</button>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Spisak dece</h2>
 
-    <h3>Spisak dece</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Šifra deteta</th>
+                <th>Ime</th>
+                <th>Prezime</th>
+                <th>JMBG</th>
+                <th>Datum rođenja</th>
+                <th>Pol</th>
+                <th>Adresa</th>
+            </tr>
+        </thead>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Šifra deteta</th>
-            <th>Ime</th>
-            <th>Prezime</th>
-            <th>JMBG</th>
-            <th>Datum rođenja</th>
-            <th>Pol</th>
-            <th>Adresa</th>
-        </tr>
-
-        {% for dete in deca %}
-        <tr>
-            <td>{{ dete.sifra_deteta }}</td>
-            <td>{{ dete.ime }}</td>
-            <td>{{ dete.prezime }}</td>
-            <td>{{ dete.jmbg }}</td>
-            <td>{{ dete.datum_rodjenja }}</td>
-            <td>{{ dete.pol }}</td>
-            <td>{{ dete.adresa }}</td>
-        </tr>
-        {% endfor %}
-
+        <tbody>
+            {% for dete in deca %}
+            <tr>
+                <td>{{ dete.sifra_deteta }}</td>
+                <td>{{ dete.ime }}</td>
+                <td>{{ dete.prezime }}</td>
+                <td>{{ dete.jmbg }}</td>
+                <td>{{ dete.datum_rodjenja }}</td>
+                <td>{{ dete.pol }}</td>
+                <td>{{ dete.adresa }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</section>
 
-</body>
-</html>
+{% endblock %}

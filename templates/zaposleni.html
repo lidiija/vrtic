@@ -1,74 +1,73 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Evidencija zaposlenih</title>
-</head>
-<body>
 
-    <h1>Informacioni sistem vrtića</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
     <h2>Evidencija zaposlenih</h2>
+    <p>
+        Upravljanje podacima o zaposlenima u vrtiću Pčelica.
+    </p>
+</section>
 
-    <h3>Unos novog zaposlenog</h3>
+<section class="modules">
+    <h2>Unos novog zaposlenog</h2>
 
-    <form method="POST" action="/zaposleni">
+    <form method="POST" action="/zaposleni" class="data-form">
 
         <label>Ime:</label>
         <input type="text" name="ime" required>
-        <br><br>
 
         <label>Prezime:</label>
         <input type="text" name="prezime" required>
-        <br><br>
 
         <label>JMBG:</label>
         <input type="text" name="jmbg" maxlength="13" required>
-        <br><br>
 
         <label>Telefon:</label>
         <input type="text" name="telefon">
-        <br><br>
 
         <label>Email:</label>
         <input type="email" name="email">
-        <br><br>
 
         <label>Radno mesto:</label>
         <input type="text" name="radno_mesto" required>
-        <br><br>
 
         <button type="submit">Sačuvaj zaposlenog</button>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Spisak zaposlenih</h2>
 
-    <h3>Spisak zaposlenih</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Šifra zaposlenog</th>
+                <th>Ime</th>
+                <th>Prezime</th>
+                <th>JMBG</th>
+                <th>Telefon</th>
+                <th>Email</th>
+                <th>Radno mesto</th>
+            </tr>
+        </thead>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Šifra zaposlenog</th>
-            <th>Ime</th>
-            <th>Prezime</th>
-            <th>JMBG</th>
-            <th>Telefon</th>
-            <th>Email</th>
-            <th>Radno mesto</th>
-        </tr>
-
-        {% for zaposleni in zaposleni %}
-        <tr>
-            <td>{{ zaposleni.sifra_zaposlenog }}</td>
-            <td>{{ zaposleni.ime }}</td>
-            <td>{{ zaposleni.prezime }}</td>
-            <td>{{ zaposleni.jmbg }}</td>
-            <td>{{ zaposleni.telefon }}</td>
-            <td>{{ zaposleni.email }}</td>
-            <td>{{ zaposleni.radno_mesto }}</td>
-        </tr>
-        {% endfor %}
-
+        <tbody>
+            {% for zaposleni in zaposleni %}
+            <tr>
+                <td>{{ zaposleni.sifra_zaposlenog }}</td>
+                <td>{{ zaposleni.ime }}</td>
+                <td>{{ zaposleni.prezime }}</td>
+                <td>{{ zaposleni.jmbg }}</td>
+                <td>{{ zaposleni.telefon }}</td>
+                <td>{{ zaposleni.email }}</td>
+                <td>{{ zaposleni.radno_mesto }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</section>
 
-</body>
-</html>
+{% endblock %}

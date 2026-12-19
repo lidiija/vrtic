@@ -1,20 +1,22 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Evidencija prisustva</title>
-</head>
-<body>
 
-    <h1>Informacioni sistem vrtića</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
     <h2>Evidencija prisustva dece</h2>
+    <p>
+        Unos i pregled dnevnog prisustva dece u vrtiću Pčelica.
+    </p>
+</section>
 
-    <h3>Unos prisustva</h3>
+<section class="modules">
+    <h2>Unos prisustva</h2>
 
-    <form method="POST" action="/prisustvo">
+    <form method="POST" action="/prisustvo" class="data-form">
 
-        <label>Roditelj i dete:</label>
-        <select name="veza" required>
+      <label>Dete:</label>
+<select name="veza" required>
             {% for veza in veze %}
                 <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
                     {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
@@ -23,12 +25,8 @@
             {% endfor %}
         </select>
 
-        <br><br>
-
         <label>Datum:</label>
         <input type="date" name="datum" required>
-
-        <br><br>
 
         <label>Status prisustva:</label>
         <select name="status_prisustva" required>
@@ -36,36 +34,37 @@
             <option value="Odsutno">Odsutno</option>
         </select>
 
-        <br><br>
-
         <button type="submit">Sačuvaj evidenciju</button>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Spisak prisustva</h2>
 
-    <h3>Spisak prisustva</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Šifra evidencije</th>
+                <th>Roditelj</th>
+                <th>Dete</th>
+                <th>Datum</th>
+                <th>Status prisustva</th>
+            </tr>
+        </thead>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Šifra evidencije</th>
-            <th>Roditelj</th>
-            <th>Dete</th>
-            <th>Datum</th>
-            <th>Status prisustva</th>
-        </tr>
-
-        {% for evidencija in evidencije %}
-        <tr>
-            <td>{{ evidencija.sifra_evidencije }}</td>
-            <td>{{ evidencija.sifra_roditelja }}</td>
-            <td>{{ evidencija.sifra_deteta }}</td>
-            <td>{{ evidencija.datum }}</td>
-            <td>{{ evidencija.status_prisustva }}</td>
-        </tr>
-        {% endfor %}
-
+        <tbody>
+            {% for evidencija in evidencije %}
+            <tr>
+                <td>{{ evidencija.sifra_evidencije }}</td>
+                <td>{{ evidencija.sifra_roditelja }}</td>
+                <td>{{ evidencija.sifra_deteta }}</td>
+                <td>{{ evidencija.datum }}</td>
+                <td>{{ evidencija.status_prisustva }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</section>
 
-</body>
-</html>
+{% endblock %}
