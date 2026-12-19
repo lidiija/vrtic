@@ -112,6 +112,34 @@ def deca():
         deca=sva_deca
     )
 
+
+@app.route("/ukloni-dete", methods=["POST"])
+def ukloni_dete():
+
+    sifra = int(request.form["sifra_deteta"])
+
+    dete = db.session.get(Dete, sifra)
+
+    if dete is None:
+        flash("Izabrano dete ne postoji.")
+        return redirect(url_for("deca"))
+
+    veza = RoditeljDete.query.filter_by(
+        sifra_deteta=sifra
+    ).first()
+
+    if veza:
+        flash("Dete ne može biti uklonjeno jer je povezano sa jednim ili više roditelja.")
+        return redirect(url_for("deca"))
+
+    db.session.delete(dete)
+    db.session.commit()
+
+    flash("Dete je uspešno uklonjeno.")
+
+    return redirect(url_for("deca"))
+
+
 @app.route("/roditelj-dete", methods=["GET", "POST"])
 def roditelj_dete():
 

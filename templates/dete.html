@@ -8,6 +8,12 @@
     <p>Unos i pregled podataka o deci upisanoj u vrtić.</p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos novog deteta</h2>
 
@@ -49,6 +55,7 @@
                 <th>Datum rođenja</th>
                 <th>Pol</th>
                 <th>Adresa</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -62,6 +69,14 @@
                 <td>{{ dete.datum_rodjenja }}</td>
                 <td>{{ dete.pol }}</td>
                 <td>{{ dete.adresa }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('ukloni_dete') }}"
+                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovo dete?');">
+                        <input type="hidden" name="sifra_deteta"
+                               value="{{ dete.sifra_deteta }}">
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>
