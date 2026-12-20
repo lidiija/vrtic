@@ -10,10 +10,16 @@
     </p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos nove grupe</h2>
 
-    <form method="POST" action="/kapaciteti" class="data-form">
+    <form method="POST" action="{{ url_for('kapaciteti') }}" class="data-form">
 
         <label>Naziv grupe:</label>
         <input type="text" name="naziv_grupe" required>
@@ -39,6 +45,7 @@
                 <th>Naziv grupe</th>
                 <th>Broj mesta</th>
                 <th>Opis</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -49,6 +56,14 @@
                 <td>{{ kapacitet.naziv_grupe }}</td>
                 <td>{{ kapacitet.broj_mesta }}</td>
                 <td>{{ kapacitet.opis }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('ukloni_kapacitet') }}"
+                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu grupu?');">
+                        <input type="hidden" name="sifra_kapaciteta"
+                               value="{{ kapacitet.sifra_kapaciteta }}">
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

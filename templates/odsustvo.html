@@ -1,5 +1,4 @@
-
-{% extends "base.html" %}
+ {% extends "base.html" %}
 
 {% block content %}
 
@@ -9,6 +8,16 @@
         Evidencija najavljenih odsustava dece u vrtiću Pčelica.
     </p>
 </section>
+
+{% with poruke = get_flashed_messages() %}
+    {% if poruke %}
+        {% for poruka in poruke %}
+            <p style="color: #286b57; margin-bottom: 10px;">
+                {{ poruka }}
+            </p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 
 <section class="modules">
     <h2>Unos najave odsustva</h2>
@@ -20,7 +29,6 @@
             {% for veza in veze %}
                 <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
                     {{ veza.dete.ime }} {{ veza.dete.prezime }}
-                    (roditelj: {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }})
                 </option>
             {% endfor %}
         </select>
@@ -51,6 +59,7 @@
                 <th>Datum od</th>
                 <th>Datum do</th>
                 <th>Razlog</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -63,6 +72,18 @@
                 <td>{{ odsustvo.datum_od }}</td>
                 <td>{{ odsustvo.datum_do }}</td>
                 <td>{{ odsustvo.razlog or "-" }}</td>
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('ukloni_odsustvo') }}"
+                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu najavu odsustva?');">
+
+                        <input type="hidden"
+                               name="sifra_najave"
+                               value="{{ odsustvo.sifra_najave }}">
+
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

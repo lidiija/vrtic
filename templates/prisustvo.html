@@ -1,5 +1,4 @@
-
-{% extends "base.html" %}
+ {% extends "base.html" %}
 
 {% block content %}
 
@@ -10,17 +9,26 @@
     </p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% if poruke %}
+        {% for poruka in poruke %}
+            <p style="color: #286b57; margin-bottom: 10px;">
+                {{ poruka }}
+            </p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos prisustva</h2>
 
     <form method="POST" action="/prisustvo" class="data-form">
 
-      <label>Dete:</label>
-<select name="veza" required>
+        <label>Dete:</label>
+        <select name="veza" required>
             {% for veza in veze %}
                 <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
-                    {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
-                    - {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
                 </option>
             {% endfor %}
         </select>
@@ -50,6 +58,7 @@
                 <th>Dete</th>
                 <th>Datum</th>
                 <th>Status prisustva</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -61,6 +70,18 @@
                 <td>{{ evidencija.sifra_deteta }}</td>
                 <td>{{ evidencija.datum }}</td>
                 <td>{{ evidencija.status_prisustva }}</td>
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('ukloni_prisustvo') }}"
+                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu evidenciju prisustva?');">
+
+                        <input type="hidden"
+                               name="sifra_evidencije"
+                               value="{{ evidencija.sifra_evidencije }}">
+
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

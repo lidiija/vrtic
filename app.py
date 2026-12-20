@@ -267,6 +267,33 @@ def kapaciteti():
         kapaciteti=svi_kapaciteti
     )
 
+@app.route("/ukloni-kapacitet", methods=["POST"])
+def ukloni_kapacitet():
+
+    sifra = int(request.form["sifra_kapaciteta"])
+
+    kapacitet = db.session.get(Kapacitet, sifra)
+
+    if kapacitet is None:
+        flash("Izabrana grupa ne postoji.")
+        return redirect(url_for("kapaciteti"))
+
+    prijava = PrijavaZaUpis.query.filter_by(
+        sifra_kapaciteta=sifra
+    ).first()
+
+    if prijava:
+        flash("Grupa ne može biti uklonjena jer je povezana sa prijavom za upis.")
+        return redirect(url_for("kapaciteti"))
+
+    db.session.delete(kapacitet)
+    db.session.commit()
+
+    flash("Grupa je uspešno uklonjena.")
+
+    return redirect(url_for("kapaciteti"))
+
+
 
 @app.route("/zaposleni", methods=["GET", "POST"])
 def zaposleni():
@@ -403,6 +430,24 @@ def prisustvo():
         evidencije=sve_evidencije
     )
 
+@app.route("/ukloni-prisustvo", methods=["POST"])
+def ukloni_prisustvo():
+
+    sifra = int(request.form["sifra_evidencije"])
+
+    evidencija = db.session.get(EvidencijaPrisustva, sifra)
+
+    if evidencija is None:
+        flash("Izabrana evidencija prisustva ne postoji.")
+        return redirect(url_for("prisustvo"))
+
+    db.session.delete(evidencija)
+    db.session.commit()
+
+    flash("Evidencija prisustva je uspešno uklonjena.")
+
+    return redirect(url_for("prisustvo"))
+
 @app.route("/odsustva", methods=["GET", "POST"])
 def odsustva():
 
@@ -432,6 +477,23 @@ def odsustva():
         odsustva=sva_odsustva
     )
 
+@app.route("/ukloni-odsustvo", methods=["POST"])
+def ukloni_odsustvo():
+
+    sifra = int(request.form["sifra_najave"])
+
+    odsustvo = db.session.get(NajavaOdsustva, sifra)
+
+    if odsustvo is None:
+        flash("Izabrana najava odsustva ne postoji.")
+        return redirect(url_for("odsustva"))
+
+    db.session.delete(odsustvo)
+    db.session.commit()
+
+    flash("Najava odsustva je uspešno uklonjena.")
+
+    return redirect(url_for("odsustva"))
 
 
 if __name__ == "__main__":

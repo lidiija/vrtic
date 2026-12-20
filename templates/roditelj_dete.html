@@ -3,6 +3,12 @@
 
 {% block content %}
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="welcome">
     <h2>Povezivanje roditelja i dece</h2>
     <p>Ovde se evidentira koji roditelj je povezan sa kojim detetom.</p>
@@ -39,23 +45,42 @@
 <section class="modules">
     <h2>Postojeće veze</h2>
 
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Roditelj</th>
-                <th>Dete</th>
-            </tr>
-        </thead>
 
-        <tbody>
-            {% for veza in veze %}
-            <tr>
-                <td>{{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}</td>
-                <td>{{ veza.dete.ime }} {{ veza.dete.prezime }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Roditelj</th>
+            <th>Dete</th>
+            <th>Upravljanje</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for veza in veze %}
+        <tr>
+            <td>{{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}</td>
+            <td>{{ veza.dete.ime }} {{ veza.dete.prezime }}</td>
+            <td>
+                <form method="POST"
+                      action="{{ url_for('ukloni_vezu') }}">
+                    <input type="hidden"
+                           name="sifra_roditelja"
+                           value="{{ veza.sifra_roditelja }}">
+
+                    <input type="hidden"
+                           name="sifra_deteta"
+                           value="{{ veza.sifra_deteta }}">
+
+                    <button type="submit">
+                        Ukloni vezu
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
 </section>
 
 {% endblock %}

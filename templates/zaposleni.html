@@ -1,7 +1,13 @@
 
+
 {% extends "base.html" %}
 
 {% block content %}
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
 
 <section class="welcome">
     <h2>Evidencija zaposlenih</h2>
@@ -51,6 +57,7 @@
                 <th>Telefon</th>
                 <th>Email</th>
                 <th>Radno mesto</th>
+                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -64,6 +71,13 @@
                 <td>{{ zaposleni.telefon }}</td>
                 <td>{{ zaposleni.email }}</td>
                 <td>{{ zaposleni.radno_mesto }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('ukloni_zaposlenog') }}">
+                        <input type="hidden" name="sifra_zaposlenog"
+                               value="{{ zaposleni.sifra_zaposlenog }}">
+                        <button type="submit">Ukloni</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>
