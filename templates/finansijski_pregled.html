@@ -1,39 +1,58 @@
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <title>Finansijski pregled</title>
-</head>
-<body>
+```html
+{% extends "base.html" %}
 
-    <h1>Informacioni sistem vrtića</h1>
+{% block content %}
+
+<section class="welcome">
     <h2>Finansijski pregled</h2>
+    <p>Pregled ukupnih finansijskih pokazatelja informacionog sistema vrtića.</p>
+</section>
 
-    <h3>Ukupno fakturisano</h3>
-    <p>{{ ukupno_fakturisano }} RSD</p>
+<section class="modules">
+    <h2>Finansijski pokazatelji</h2>
 
-    <h3>Ukupno naplaćeno</h3>
-    <p>{{ ukupno_naplaceno }} RSD</p>
+    <div class="module-list">
+        <div>
+            <h3>Ukupno fakturisano</h3>
+            <p>{{ ukupno_fakturisano }} RSD</p>
+        </div>
 
-    <h3>Ukupno refundirano</h3>
-    <p>{{ ukupno_refundirano }} RSD</p>
+        <div>
+            <h3>Ukupno naplaćeno</h3>
+            <p>{{ ukupno_naplaceno }} RSD</p>
+        </div>
 
-    <h3>Preostalo za naplatu</h3>
-    <p>{{ preostalo_za_naplatu }} RSD</p>
+        <div>
+            <h3>Ukupno refundirano</h3>
+            <p>{{ ukupno_refundirano }} RSD</p>
+        </div>
 
-    <hr>
+        <div>
+            <h3>Preostalo za naplatu</h3>
+            <p>{{ preostalo_za_naplatu }} RSD</p>
+        </div>
+    </div>
+</section>
 
-    <h3>Broj faktura</h3>
-    <p>{{ broj_faktura }}</p>
+<section class="modules">
+    <h2>Broj evidentiranih finansijskih dokumenata</h2>
 
-    <h3>Broj uplata</h3>
-    <p>{{ broj_uplata }}</p>
+    <div class="module-list">
+        <div>
+            <h3>Broj faktura</h3>
+            <p>{{ broj_faktura }}</p>
+        </div>
 
-    <h3>Broj refundacija</h3>
-    <p>{{ broj_refundacija }}</p>
+        <div>
+            <h3>Broj uplata</h3>
+            <p>{{ broj_uplata }}</p>
+        </div>
 
-    <br>
-    <a href="/">Povratak na početnu stranu</a>
+        <div>
+            <h3>Broj refundacija</h3>
+            <p>{{ broj_refundacija }}</p>
+        </div>
+    </div>
+</section>
 
-</body>
-</html>
+{% endblock %}

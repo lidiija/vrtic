@@ -1,23 +1,21 @@
+```html
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="sr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uplate</title>
-</head>
-<body>
+{% block content %}
 
-    <h1>Informacioni sistem vrtića</h1>
+<section class="welcome">
     <h2>Evidencija uplata</h2>
+    <p>Unos, pregled, pretraga i izmena evidentiranih uplata po fakturama.</p>
+</section>
 
-    {% with poruke = get_flashed_messages(with_categories=true) %}
-        {% for kategorija, poruka in poruke %}
-            <p>{{ poruka }}</p>
-        {% endfor %}
-    {% endwith %}
+{% with poruke = get_flashed_messages(with_categories=true) %}
+    {% for kategorija, poruka in poruke %}
+        <p class="alert">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
 
-    <h3>Unos nove uplate</h3>
+<section class="modules">
+    <h2>Unos nove uplate</h2>
 
     {% if fakture %}
     <form method="POST" action="{{ url_for('uplate') }}">
@@ -26,13 +24,10 @@
         <select id="sifra_fakture_unos" name="sifra_fakture" required>
             {% for faktura in fakture %}
             <option value="{{ faktura.sifra_fakture }}">
-                Faktura broj {{ faktura.sifra_fakture }}
-                - {{ faktura.iznos }} RSD
+                Faktura broj {{ faktura.sifra_fakture }} - {{ faktura.iznos }} RSD
             </option>
             {% endfor %}
         </select>
-
-        <br><br>
 
         <label for="datum_uplate_unos">Datum uplate:</label>
         <input
@@ -42,8 +37,6 @@
             required
         >
 
-        <br><br>
-
         <label for="nacin_placanja_unos">Način plaćanja:</label>
         <select id="nacin_placanja_unos" name="nacin_placanja" required>
             <option value="Gotovina">Gotovina</option>
@@ -51,19 +44,16 @@
             <option value="Kartica">Kartica</option>
         </select>
 
-        <br><br>
-
         <button type="submit">Evidentiraj uplatu</button>
 
     </form>
     {% else %}
         <p>Nema neplaćenih faktura.</p>
     {% endif %}
+</section>
 
-    <hr>
-
-    <h3>Pregled svih uplata</h3>
-    <h3>Pretraga i filtriranje uplata</h3>
+<section class="modules">
+    <h2>Pretraga i filtriranje uplata</h2>
 
     <form method="GET" action="{{ url_for('uplate') }}">
 
@@ -76,8 +66,6 @@
             step="1"
             value="{{ sifra_fakture }}"
         >
-
-        <br><br>
 
         <label for="nacin_placanja_filter">Način plaćanja:</label>
         <select id="nacin_placanja_filter" name="nacin_placanja">
@@ -99,8 +87,6 @@
             </option>
         </select>
 
-        <br><br>
-
         <label for="datum_od">Datum uplate od:</label>
         <input
             type="date"
@@ -108,8 +94,6 @@
             name="datum_od"
             value="{{ datum_od }}"
         >
-
-        <br><br>
 
         <label for="datum_do">Datum uplate do:</label>
         <input
@@ -119,108 +103,98 @@
             value="{{ datum_do }}"
         >
 
-        <br><br>
-
         <button type="submit">Pretraži</button>
         <a href="{{ url_for('uplate') }}">Poništi filtere</a>
 
     </form>
+</section>
 
-    <hr>
+<section class="modules">
+    <h2>Pregled svih uplata</h2>
 
     {% if uplate %}
-    <table border="1" cellpadding="8">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Šifra uplate</th>
+                    <th>Šifra fakture</th>
+                    <th>Iznos (RSD)</th>
+                    <th>Datum uplate</th>
+                    <th>Način plaćanja</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
 
-        <thead>
-            <tr>
-                <th>Šifra uplate</th>
-                <th>Šifra fakture</th>
-                <th>Iznos (RSD)</th>
-                <th>Datum uplate</th>
-                <th>Način plaćanja</th>
-                <th>Akcije</th>
-            </tr>
-        </thead>
+            <tbody>
+                {% for uplata, faktura in uplate %}
+                <tr>
+                    <td>{{ uplata.sifra_uplate }}</td>
+                    <td>{{ faktura.sifra_fakture }}</td>
+                    <td>{{ faktura.iznos }}</td>
+                    <td>{{ uplata.datum_uplate }}</td>
+                    <td>{{ uplata.nacin_placanja }}</td>
 
-        <tbody>
-            {% for uplata, faktura in uplate %}
-            <tr>
-                <td>{{ uplata.sifra_uplate }}</td>
-                <td>{{ faktura.sifra_fakture }}</td>
-                <td>{{ faktura.iznos }}</td>
-                <td>{{ uplata.datum_uplate }}</td>
-                <td>{{ uplata.nacin_placanja }}</td>
+                    <td>
+                        <details>
+                            <summary>Izmeni</summary>
 
-                <td>
-                    <details>
-                        <summary>Izmeni</summary>
-
-                        <form
-                            method="POST"
-                            action="{{ url_for('izmeni_uplatu', sifra_uplate=uplata.sifra_uplate) }}"
-                        >
-
-                            <label for="datum_uplate_{{ uplata.sifra_uplate }}">
-                                Datum uplate:
-                            </label>
-
-                            <input
-                                type="date"
-                                id="datum_uplate_{{ uplata.sifra_uplate }}"
-                                name="datum_uplate"
-                                value="{{ uplata.datum_uplate }}"
-                                required
+                            <form
+                                method="POST"
+                                action="{{ url_for('izmeni_uplatu', sifra_uplate=uplata.sifra_uplate) }}"
                             >
 
-                            <br><br>
+                                <label for="datum_uplate_{{ uplata.sifra_uplate }}">
+                                    Datum uplate:
+                                </label>
 
-                            <label for="nacin_placanja_{{ uplata.sifra_uplate }}">
-                                Način plaćanja:
-                            </label>
+                                <input
+                                    type="date"
+                                    id="datum_uplate_{{ uplata.sifra_uplate }}"
+                                    name="datum_uplate"
+                                    value="{{ uplata.datum_uplate }}"
+                                    required
+                                >
 
-                            <select
-                                id="nacin_placanja_{{ uplata.sifra_uplate }}"
-                                name="nacin_placanja"
-                                required
-                            >
+                                <label for="nacin_placanja_{{ uplata.sifra_uplate }}">
+                                    Način plaćanja:
+                                </label>
 
-                                <option value="Gotovina"
-                                    {% if uplata.nacin_placanja == "Gotovina" %}selected{% endif %}>
-                                    Gotovina
-                                </option>
+                                <select
+                                    id="nacin_placanja_{{ uplata.sifra_uplate }}"
+                                    name="nacin_placanja"
+                                    required
+                                >
+                                    <option value="Gotovina"
+                                        {% if uplata.nacin_placanja == "Gotovina" %}selected{% endif %}>
+                                        Gotovina
+                                    </option>
 
-                                <option value="Uplata na račun"
-                                    {% if uplata.nacin_placanja == "Uplata na račun" %}selected{% endif %}>
-                                    Uplata na račun
-                                </option>
+                                    <option value="Uplata na račun"
+                                        {% if uplata.nacin_placanja == "Uplata na račun" %}selected{% endif %}>
+                                        Uplata na račun
+                                    </option>
 
-                                <option value="Kartica"
-                                    {% if uplata.nacin_placanja == "Kartica" %}selected{% endif %}>
-                                    Kartica
-                                </option>
+                                    <option value="Kartica"
+                                        {% if uplata.nacin_placanja == "Kartica" %}selected{% endif %}>
+                                        Kartica
+                                    </option>
+                                </select>
 
-                            </select>
+                                <button type="submit">Sačuvaj izmene</button>
 
-                            <br><br>
-
-                            <button type="submit">Sačuvaj izmene</button>
-
-                        </form>
-                    </details>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-
-    </table>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     {% else %}
         <p>Još nema evidentiranih uplata.</p>
     {% endif %}
+</section>
 
-    <br>
-
-    <a href="/">Povratak na početnu stranu</a>
-
-</body>
-</html>
+{% endblock %}
