@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from sqlalchemy import text
+from dotenv import load_dotenv
+import os
 from models import (
     db, Roditelj, Dete, RoditeljDete,
     PrijavaZaUpis, Kapacitet, Zaposleni,
@@ -7,14 +9,20 @@ from models import (
     NajavaOdsustva
 )
 
-
+load_dotenv()
 
 app = Flask(__name__)
 
-app.secret_key = "vrtic-pcelica-tajni-kljuc-2026"
+app.secret_key = os.getenv("SECRET_KEY")
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:@localhost:3306/vrtic"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY nije podešen u .env fajlu.")
+
+if not app.config["SQLALCHEMY_DATABASE_URI"]:
+    raise RuntimeError("DATABASE_URL nije podešen u .env fajlu.")
 
 db.init_app(app)
 
