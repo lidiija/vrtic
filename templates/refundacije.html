@@ -1,0 +1,198 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Evidencija refundacija</h2>
+    <p>Unos, pregled, pretraga i izmena refundacija evidentiranih uplata.</p>
+</section>
+
+{% with poruke = get_flashed_messages(with_categories=true) %}
+    {% for kategorija, poruka in poruke %}
+        <p class="alert">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
+<section class="modules">
+    <h2>Unos nove refundacije</h2>
+
+    {% if uplate %}
+    <form method="POST" action="{{ url_for('refundacije') }}">
+
+        <label for="sifra_uplate_unos">Uplata:</label>
+        <select id="sifra_uplate_unos" name="sifra_uplate" required>
+            {% for uplata, faktura in uplate %}
+            <option value="{{ uplata.sifra_uplate }}">
+                Uplata broj {{ uplata.sifra_uplate }}
+                - Faktura {{ faktura.sifra_fakture }}
+                - {{ faktura.iznos }} RSD
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="datum_refundacije_unos">Datum refundacije:</label>
+        <input
+            type="date"
+            id="datum_refundacije_unos"
+            name="datum_refundacije"
+            required
+        >
+
+        <label for="iznos_refundacije_unos">Iznos refundacije (RSD):</label>
+        <input
+            type="number"
+            id="iznos_refundacije_unos"
+            name="iznos_refundacije"
+            min="0.01"
+            max="99999999.99"
+            step="0.01"
+            required
+        >
+
+        <label for="razlog_unos">Razlog:</label>
+        <input
+            type="text"
+            id="razlog_unos"
+            name="razlog"
+            maxlength="255"
+        >
+
+        <button type="submit">Evidentiraj refundaciju</button>
+
+    </form>
+    {% else %}
+        <p>Nema evidentiranih uplata.</p>
+    {% endif %}
+</section>
+
+<section class="modules">
+    <h2>Pretraga i filtriranje refundacija</h2>
+
+    <form method="GET" action="{{ url_for('refundacije') }}">
+
+        <label for="sifra_uplate_filter">Šifra uplate:</label>
+        <input
+            type="number"
+            id="sifra_uplate_filter"
+            name="sifra_uplate"
+            min="1"
+            step="1"
+            value="{{ sifra_uplate }}"
+        >
+
+        <label for="datum_od">Datum refundacije od:</label>
+        <input
+            type="date"
+            id="datum_od"
+            name="datum_od"
+            value="{{ datum_od }}"
+        >
+
+        <label for="datum_do">Datum refundacije do:</label>
+        <input
+            type="date"
+            id="datum_do"
+            name="datum_do"
+            value="{{ datum_do }}"
+        >
+
+        <button type="submit">Pretraži</button>
+        <a href="{{ url_for('refundacije') }}">Poništi filtere</a>
+
+    </form>
+</section>
+
+<section class="modules">
+    <h2>Pregled svih refundacija</h2>
+
+    {% if refundacije %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Šifra refundacije</th>
+                    <th>Šifra uplate</th>
+                    <th>Šifra fakture</th>
+                    <th>Datum refundacije</th>
+                    <th>Iznos (RSD)</th>
+                    <th>Razlog</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for refundacija, uplata, faktura in refundacije %}
+                <tr>
+                    <td>{{ refundacija.sifra_refundacije }}</td>
+                    <td>{{ uplata.sifra_uplate }}</td>
+                    <td>{{ faktura.sifra_fakture }}</td>
+                    <td>{{ refundacija.datum_refundacije }}</td>
+                    <td>{{ refundacija.iznos_refundacije }}</td>
+                    <td>{{ refundacija.razlog or '-' }}</td>
+
+                    <td>
+                        <details>
+                            <summary>Izmeni</summary>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('izmeni_refundaciju', sifra_refundacije=refundacija.sifra_refundacije) }}"
+                            >
+
+                                <label for="datum_refundacije_{{ refundacija.sifra_refundacije }}">
+                                    Datum refundacije:
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="datum_refundacije_{{ refundacija.sifra_refundacije }}"
+                                    name="datum_refundacije"
+                                    value="{{ refundacija.datum_refundacije }}"
+                                    required
+                                >
+
+                                <label for="iznos_refundacije_{{ refundacija.sifra_refundacije }}">
+                                    Iznos refundacije (RSD):
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="iznos_refundacije_{{ refundacija.sifra_refundacije }}"
+                                    name="iznos_refundacije"
+                                    value="{{ refundacija.iznos_refundacije }}"
+                                    min="0.01"
+                                    max="99999999.99"
+                                    step="0.01"
+                                    required
+                                >
+
+                                <label for="razlog_{{ refundacija.sifra_refundacije }}">
+                                    Razlog:
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="razlog_{{ refundacija.sifra_refundacije }}"
+                                    name="razlog"
+                                    value="{{ refundacija.razlog or '' }}"
+                                    maxlength="255"
+                                >
+
+                                <button type="submit">Sačuvaj izmene</button>
+
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p>Još nema evidentiranih refundacija.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

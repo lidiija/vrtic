@@ -1,0 +1,56 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Pregled dospelih dugovanja</h2>
+    <p>Pregled svih dospelih, a neplaćenih faktura vrtića.</p>
+</section>
+
+<section class="modules">
+    <h2>Ukupno dospelo dugovanje</h2>
+    <h2>{{ ukupno_dugovanje }} RSD</h2>
+</section>
+
+<section class="modules">
+    <h2>Dospele neplaćene fakture</h2>
+
+    {% if fakture %}
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Šifra fakture</th>
+                    <th>Šifra ugovora</th>
+                    <th>Datum izdavanja</th>
+                    <th>Datum dospeća</th>
+                    <th>Iznos (RSD)</th>
+                    <th>Broj dana kašnjenja</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for faktura in fakture %}
+                <tr>
+                    <td>{{ faktura.sifra_fakture }}</td>
+                    <td>{{ faktura.sifra_ugovora }}</td>
+                    <td>{{ faktura.datum_izdavanja }}</td>
+                    <td>{{ faktura.datum_dospeca }}</td>
+                    <td>{{ faktura.iznos }}</td>
+                    <td>{{ (danas - faktura.datum_dospeca).days }}</td>
+                    <td>{{ faktura.status_fakture }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p>Trenutno nema dospelih neplaćenih faktura.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

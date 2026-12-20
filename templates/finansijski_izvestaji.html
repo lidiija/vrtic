@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Finansijski izveštaji po mesecima</h2>
+    <p>
+        Pregled fakturisanih, naplaćenih i refundiranih sredstava
+        po mesecima.
+    </p>
+</section>
+
+<section class="modules">
+    <h2>Ukupni finansijski rezultati</h2>
+
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>Ukupno fakturisano</th>
+                <th>Ukupno naplaćeno</th>
+                <th>Ukupno refundirano</th>
+                <th>Neto naplaćeno</th>
+            </tr>
+
+            <tr>
+                <td>{{ "%.2f"|format(ukupno_fakturisano) }} RSD</td>
+                <td>{{ "%.2f"|format(ukupno_naplaceno) }} RSD</td>
+                <td>{{ "%.2f"|format(ukupno_refundirano) }} RSD</td>
+                <td>{{ "%.2f"|format(ukupno_neto) }} RSD</td>
+            </tr>
+        </table>
+    </div>
+</section>
+
+<section class="modules">
+    <h2>Finansijski pregled po mesecima</h2>
+
+    {% if redovi %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Godina</th>
+                    <th>Mesec</th>
+                    <th>Fakturisano</th>
+                    <th>Naplaćeno</th>
+                    <th>Refundirano</th>
+                    <th>Neto naplaćeno</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for red in redovi %}
+                <tr>
+                    <td>{{ red.godina }}</td>
+                    <td>{{ red.mesec }}</td>
+                    <td>{{ "%.2f"|format(red.fakturisano) }} RSD</td>
+                    <td>{{ "%.2f"|format(red.naplaceno) }} RSD</td>
+                    <td>{{ "%.2f"|format(red.refundirano) }} RSD</td>
+                    <td>{{ "%.2f"|format(red.neto_naplaceno) }} RSD</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p>Još uvek nema podataka za finansijske izveštaje.</p>
+    {% endif %}
+</section>
+
+{% endblock %}
