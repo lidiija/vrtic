@@ -9,40 +9,48 @@ body {
     font-family: Arial, sans-serif;
     background-color: #f4f7f6;
     color: #333;
+    line-height: 1.6;
 }
 
 header {
     background-color: #286b57;
     color: white;
-    padding: 25px;
+    padding: 25px 30px;
 }
 
 header h1 {
     text-align: center;
-    margin-bottom: 20px;
+    font-size: 30px;
+    margin-bottom: 22px;
 }
 
 nav {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 9px;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    padding: 10px 15px;
+    padding: 10px 14px;
     background-color: #39866e;
-    border-radius: 6px;
+    border-radius: 7px;
+    font-size: 14px;
+    transition: background-color 0.2s, transform 0.2s;
 }
 
 nav a:hover {
     background-color: #1d5141;
+    transform: translateY(-2px);
 }
 
 main {
-    max-width: 1100px;
+    width: 100%;
+    max-width: 1200px;
     margin: 35px auto;
     padding: 20px;
 }
@@ -52,24 +60,30 @@ main {
     background-color: white;
     padding: 30px;
     margin-bottom: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
 }
 
 .welcome h2,
 .modules h2 {
     color: #286b57;
     margin-bottom: 15px;
+    font-size: 23px;
 }
 
 .welcome p {
     line-height: 1.7;
 }
 
+.modules h3 {
+    color: #286b57;
+    margin-bottom: 10px;
+}
+
 .module-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 15px;
+    gap: 18px;
     margin-top: 20px;
 }
 
@@ -77,17 +91,39 @@ main {
     display: block;
     background-color: #e5f1ec;
     color: #286b57;
-    padding: 20px;
+    padding: 22px;
     text-align: center;
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: 9px;
     font-weight: bold;
+    transition: background-color 0.2s;
 }
 
 .module-list a:hover {
     background-color: #c9e3d8;
 }
 
+.module-list > div {
+    background-color: #e5f1ec;
+    padding: 22px;
+    border-radius: 9px;
+    text-align: center;
+}
+
+.module-list > div h3 {
+    font-size: 16px;
+}
+
+.module-list > div p {
+    color: #286b57;
+    font-size: 21px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+form {
+    margin-top: 20px;
+}
 
 .data-form {
     display: grid;
@@ -101,7 +137,8 @@ main {
     font-weight: bold;
 }
 
-.data-form input {
+.data-form input,
+.data-form select {
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -122,7 +159,73 @@ main {
     background-color: #1d5141;
 }
 
-.data-table {
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    color: #286b57;
+}
+
+input,
+select,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 16px;
+    border: 1px solid #cbd8d2;
+    border-radius: 7px;
+    background-color: white;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    color: #333;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #39866e;
+    box-shadow: 0 0 4px rgba(57, 134, 110, 0.3);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    display: inline-block;
+    width: auto;
+    margin-right: 7px;
+}
+
+input[type="submit"],
+button {
+    display: inline-block;
+    background-color: #39866e;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background-color: #1d5141;
+}
+
+a {
+    color: #286b57;
+}
+
+form a {
+    display: inline-block;
+    margin: 8px 10px;
+}
+
+.data-table,
+table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
@@ -130,26 +233,137 @@ main {
 }
 
 .data-table th,
-.data-table td {
-    border: 1px solid #ddd;
-    padding: 12px;
-    text-align: left;
-}
-
-.data-table th {
+th {
     background-color: #286b57;
     color: white;
+    padding: 13px;
+    text-align: left;
+    white-space: nowrap;
 }
 
-.data-table tr:nth-child(even) {
-    background-color: #f2f7f4;
+.data-table td,
+td {
+    padding: 12px;
+    border: 1px solid #e0e8e3;
+    text-align: left;
+    vertical-align: middle;
 }
 
+.data-table tr:nth-child(even),
+tr:nth-child(even) {
+    background-color: #f4f7f6;
+}
 
-.data-form select {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+tr:hover {
+    background-color: #e5f1ec;
+}
+
+.table-container {
     width: 100%;
-    background-color: white;
+    overflow-x: auto;
+}
+
+details {
+    min-width: 100px;
+}
+
+summary {
+    color: #286b57;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px;
+}
+
+details form {
+    min-width: 220px;
+    padding: 15px;
+    background-color: #f4f7f6;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.alert,
+.poruka {
+    padding: 13px 16px;
+    margin: 15px 0;
+    border-radius: 7px;
+    background-color: #e5f1ec;
+    color: #286b57;
+}
+
+.alert-danger,
+.error {
+    background-color: #fbeaea;
+    color: #a52a2a;
+}
+
+.alert-success,
+.success {
+    background-color: #e5f1ec;
+    color: #286b57;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e0e8e3;
+    margin: 25px 0;
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 20px 15px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    nav {
+        flex-direction: column;
+    }
+
+    nav a {
+        text-align: center;
+    }
+
+    main {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .welcome,
+    .modules {
+        padding: 20px;
+    }
+
+    .welcome h2,
+    .modules h2 {
+        font-size: 20px;
+    }
+
+    .module-list {
+        grid-template-columns: 1fr;
+    }
+
+    .data-form {
+        grid-template-columns: 1fr;
+    }
+
+    .data-form button {
+        grid-column: 1;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
 }

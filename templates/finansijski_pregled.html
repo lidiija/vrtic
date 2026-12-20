@@ -1,0 +1,58 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Finansijski pregled</h2>
+    <p>Pregled ukupnih finansijskih pokazatelja informacionog sistema vrtića.</p>
+</section>
+
+<section class="modules">
+    <h2>Finansijski pokazatelji</h2>
+
+    <div class="module-list">
+        <div>
+            <h3>Ukupno fakturisano</h3>
+            <p>{{ ukupno_fakturisano }} RSD</p>
+        </div>
+
+        <div>
+            <h3>Ukupno naplaćeno</h3>
+            <p>{{ ukupno_naplaceno }} RSD</p>
+        </div>
+
+        <div>
+            <h3>Ukupno refundirano</h3>
+            <p>{{ ukupno_refundirano }} RSD</p>
+        </div>
+
+        <div>
+            <h3>Preostalo za naplatu</h3>
+            <p>{{ preostalo_za_naplatu }} RSD</p>
+        </div>
+    </div>
+</section>
+
+<section class="modules">
+    <h2>Broj evidentiranih finansijskih dokumenata</h2>
+
+    <div class="module-list">
+        <div>
+            <h3>Broj faktura</h3>
+            <p>{{ broj_faktura }}</p>
+        </div>
+
+        <div>
+            <h3>Broj uplata</h3>
+            <p>{{ broj_uplata }}</p>
+        </div>
+
+        <div>
+            <h3>Broj refundacija</h3>
+            <p>{{ broj_refundacija }}</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
