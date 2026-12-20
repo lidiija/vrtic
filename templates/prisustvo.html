@@ -1,28 +1,29 @@
- {% extends "base.html" %}
+
+{% extends "base.html" %}
 
 {% block content %}
+
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p class="flash-message">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
 
 <section class="welcome">
     <h2>Evidencija prisustva dece</h2>
     <p>
         Unos i pregled dnevnog prisustva dece u vrtiću Pčelica.
+        Evidenciju vodi zaposleni u vrtiću.
     </p>
 </section>
-
-{% with poruke = get_flashed_messages() %}
-    {% if poruke %}
-        {% for poruka in poruke %}
-            <p style="color: #286b57; margin-bottom: 10px;">
-                {{ poruka }}
-            </p>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
 
 <section class="modules">
     <h2>Unos prisustva</h2>
 
-    <form method="POST" action="/prisustvo" class="data-form">
+    {% if veze %}
+    <form method="POST"
+          action="{{ url_for('prisustvo') }}"
+          class="data-form">
 
         <label>Dete:</label>
         <select name="veza" required>
@@ -45,6 +46,9 @@
         <button type="submit">Sačuvaj evidenciju</button>
 
     </form>
+    {% else %}
+        <p>Trenutno nema evidentirane dece za izbor.</p>
+    {% endif %}
 </section>
 
 <section class="modules">
@@ -54,7 +58,6 @@
         <thead>
             <tr>
                 <th>Šifra evidencije</th>
-                <th>Roditelj</th>
                 <th>Dete</th>
                 <th>Datum</th>
                 <th>Status prisustva</th>
@@ -66,21 +69,36 @@
             {% for evidencija in evidencije %}
             <tr>
                 <td>{{ evidencija.sifra_evidencije }}</td>
-                <td>{{ evidencija.sifra_roditelja }}</td>
-                <td>{{ evidencija.sifra_deteta }}</td>
+
+                <td>
+                    {% set dete = namespace(podatak=none) %}
+
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == evidencija.sifra_roditelja and veza.sifra_deteta == evidencija.sifra_deteta %}
+                            {% set dete.podatak = veza.dete %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if dete.podatak %}
+                        {{ dete.podatak.ime }} {{ dete.podatak.prezime }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
                 <td>{{ evidencija.datum }}</td>
                 <td>{{ evidencija.status_prisustva }}</td>
+
                 <td>
-                    <form method="POST"
-                          action="{{ url_for('ukloni_prisustvo') }}"
-                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu evidenciju prisustva?');">
-
-                        <input type="hidden"
-                               name="sifra_evidencije"
-                               value="{{ evidencija.sifra_evidencije }}">
-
-                        <button type="submit">Ukloni</button>
-                    </form>
+                    <a href="{{ url_for('izmeni_prisustvo', sifra_evidencije=evidencija.sifra_evidencije) }}">
+                        Izmeni
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">
+                    Trenutno nema evidentiranog prisustva.
                 </td>
             </tr>
             {% endfor %}

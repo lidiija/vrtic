@@ -1,50 +1,20 @@
- {% extends "base.html" %}
+
+
+{% extends "base.html" %}
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Najava odsustva deteta</h2>
-    <p>
-        Evidencija najavljenih odsustava dece u vrtiću Pčelica.
-    </p>
-</section>
-
 {% with poruke = get_flashed_messages() %}
-    {% if poruke %}
-        {% for poruka in poruke %}
-            <p style="color: #286b57; margin-bottom: 10px;">
-                {{ poruka }}
-            </p>
-        {% endfor %}
-    {% endif %}
+    {% for poruka in poruke %}
+        <p class="flash-message">{{ poruka }}</p>
+    {% endfor %}
 {% endwith %}
 
-<section class="modules">
-    <h2>Unos najave odsustva</h2>
-
-    <form method="POST" action="/odsustva" class="data-form">
-
-        <label>Dete:</label>
-        <select name="veza" required>
-            {% for veza in veze %}
-                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
-                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label>Datum od:</label>
-        <input type="date" name="datum_od" required>
-
-        <label>Datum do:</label>
-        <input type="date" name="datum_do" required>
-
-        <label>Razlog odsustva:</label>
-        <textarea name="razlog"></textarea>
-
-        <button type="submit">Sačuvaj najavu</button>
-
-    </form>
+<section class="welcome">
+    <h2>Najave odsustva dece</h2>
+    <p>
+        Pregled najava odsustva koje roditelji dostavljaju vrtiću.
+    </p>
 </section>
 
 <section class="modules">
@@ -54,12 +24,10 @@
         <thead>
             <tr>
                 <th>Šifra najave</th>
-                <th>Roditelj</th>
                 <th>Dete</th>
                 <th>Datum od</th>
                 <th>Datum do</th>
                 <th>Razlog</th>
-                <th>Upravljanje</th>
             </tr>
         </thead>
 
@@ -67,22 +35,31 @@
             {% for odsustvo in odsustva %}
             <tr>
                 <td>{{ odsustvo.sifra_najave }}</td>
-                <td>{{ odsustvo.sifra_roditelja }}</td>
-                <td>{{ odsustvo.sifra_deteta }}</td>
+
+                <td>
+                    {% set dete = namespace(podatak=none) %}
+
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == odsustvo.sifra_roditelja and veza.sifra_deteta == odsustvo.sifra_deteta %}
+                            {% set dete.podatak = veza.dete %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if dete.podatak %}
+                        {{ dete.podatak.ime }} {{ dete.podatak.prezime }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
                 <td>{{ odsustvo.datum_od }}</td>
                 <td>{{ odsustvo.datum_do }}</td>
                 <td>{{ odsustvo.razlog or "-" }}</td>
-                <td>
-                    <form method="POST"
-                          action="{{ url_for('ukloni_odsustvo') }}"
-                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu najavu odsustva?');">
-
-                        <input type="hidden"
-                               name="sifra_najave"
-                               value="{{ odsustvo.sifra_najave }}">
-
-                        <button type="submit">Ukloni</button>
-                    </form>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">
+                    Trenutno nema najavljenih odsustava.
                 </td>
             </tr>
             {% endfor %}

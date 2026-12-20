@@ -3,62 +3,18 @@
 
 {% block content %}
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p class="flash-message">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="welcome">
-    <h2>Prijava za upis deteta</h2>
+    <h2>Prijave za upis dece</h2>
     <p>
-        Unos i pregled prijava za upis dece u vrtić Pčelica.
+        Pregled prijava koje su roditelji podneli za upis dece
+        u vrtić Pčelica.
     </p>
-</section>
-
-<section class="modules">
-    <h2>Nova prijava</h2>
-
-    <form method="POST" action="/prijave" class="data-form">
-
-        <label>Roditelj i dete:</label>
-        <select name="veza" required>
-            {% for veza in veze %}
-                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
-                    {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
-                    - {{ veza.dete.ime }} {{ veza.dete.prezime }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label>Datum prijave:</label>
-        <input type="date" name="datum_prijave" required>
-
-        <label>Status prijave:</label>
-        <select name="status_prijave" required>
-            <option value="Na čekanju">Na čekanju</option>
-            <option value="Odobrena">Odobrena</option>
-            <option value="Odbijena">Odbijena</option>
-        </select>
-
-        <label>Kapacitet / grupa:</label>
-        <select name="sifra_kapaciteta" required>
-            {% for kapacitet in kapaciteti %}
-                <option value="{{ kapacitet.sifra_kapaciteta }}">
-                    {{ kapacitet.naziv_grupe }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label>Zaposleni:</label>
-        <select name="sifra_zaposlenog" required>
-            {% for zaposleni in zaposleni %}
-                <option value="{{ zaposleni.sifra_zaposlenog }}">
-                    {{ zaposleni.ime }} {{ zaposleni.prezime }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label>Napomena:</label>
-        <textarea name="napomena"></textarea>
-
-        <button type="submit">Sačuvaj prijavu</button>
-
-    </form>
 </section>
 
 <section class="modules">
@@ -68,8 +24,10 @@
         <thead>
             <tr>
                 <th>Šifra prijave</th>
-                <th>Datum</th>
-                <th>Status</th>
+                <th>Roditelj</th>
+                <th>Dete</th>
+                <th>Datum prijave</th>
+                <th>Status prijave</th>
                 <th>Napomena</th>
             </tr>
         </thead>
@@ -78,9 +36,30 @@
             {% for prijava in prijave %}
             <tr>
                 <td>{{ prijava.sifra_prijave }}</td>
+
+                <td>
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
+                            {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+
+                <td>
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
+                            {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+
                 <td>{{ prijava.datum_prijave }}</td>
                 <td>{{ prijava.status_prijave }}</td>
-                <td>{{ prijava.napomena }}</td>
+                <td>{{ prijava.napomena or "-" }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Trenutno nema podnetih prijava.</td>
             </tr>
             {% endfor %}
         </tbody>

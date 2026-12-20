@@ -1,46 +1,22 @@
-
 {% extends "base.html" %}
 
 {% block content %}
 
 <section class="welcome">
     <h2>Evidencija roditelja</h2>
-    <p>Unos, pregled i evidencija podataka o roditeljima dece.</p>
+    <p>
+        Pregled registrovanih roditelja i njihovih podataka
+        u informacionom sistemu vrtića Pčelica.
+    </p>
 </section>
 
 {% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
+    {% if poruke %}
+        {% for poruka in poruke %}
+            <p class="flash-message">{{ poruka }}</p>
+        {% endfor %}
+    {% endif %}
 {% endwith %}
-
-<section class="modules">
-    <h2>Unos novog roditelja</h2>
-
-    <form method="POST" action="{{ url_for('roditelji') }}" class="data-form">
-
-        <label>Ime:</label>
-        <input type="text" name="ime" required>
-
-        <label>Prezime:</label>
-        <input type="text" name="prezime" required>
-
-        <label>JMBG:</label>
-        <input type="text" name="jmbg" maxlength="13" required>
-
-        <label>Telefon:</label>
-        <input type="text" name="telefon">
-
-        <label>Email:</label>
-        <input type="email" name="email">
-
-        <label>Adresa:</label>
-        <input type="text" name="adresa">
-
-        <button type="submit">Sačuvaj roditelja</button>
-
-    </form>
-</section>
 
 <section class="modules">
     <h2>Spisak roditelja</h2>
@@ -55,7 +31,7 @@
                 <th>Telefon</th>
                 <th>Email</th>
                 <th>Adresa</th>
-                <th>Upravljanje</th>
+              
             </tr>
         </thead>
 
@@ -66,17 +42,14 @@
                 <td>{{ roditelj.ime }}</td>
                 <td>{{ roditelj.prezime }}</td>
                 <td>{{ roditelj.jmbg }}</td>
-                <td>{{ roditelj.telefon }}</td>
-                <td>{{ roditelj.email }}</td>
-                <td>{{ roditelj.adresa }}</td>
-                <td>
-                    <form method="POST" action="{{ url_for('ukloni_roditelja') }}"
-                          onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovog roditelja?');">
-                        <input type="hidden" name="sifra_roditelja"
-                               value="{{ roditelj.sifra_roditelja }}">
-                        <button type="submit">Ukloni</button>
-                    </form>
-                </td>
+                <td>{{ roditelj.telefon or "-" }}</td>
+                <td>{{ roditelj.email or "-" }}</td>
+                <td>{{ roditelj.adresa or "-" }}</td>
+                
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">Trenutno nema registrovanih roditelja.</td>
             </tr>
             {% endfor %}
         </tbody>

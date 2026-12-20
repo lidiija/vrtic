@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p>{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
+<section class="welcome">
+    <h2>Izmena evidencije prisustva</h2>
+    <p>Izmena datuma ili statusa prisustva deteta.</p>
+</section>
+
+<section class="modules">
+    <h2>Podaci o prisustvu</h2>
+
+    <form method="POST"
+          action="{{ url_for('izmeni_prisustvo', sifra_evidencije=evidencija.sifra_evidencije) }}"
+          class="data-form">
+
+        <label>Datum:</label>
+        <input type="date"
+               name="datum"
+               value="{{ evidencija.datum.strftime('%Y-%m-%d') }}"
+               required>
+
+        <label>Status prisustva:</label>
+        <select name="status_prisustva" required>
+            <option value="Prisutno"
+                {% if evidencija.status_prisustva == "Prisutno" %}selected{% endif %}>
+                Prisutno
+            </option>
+
+            <option value="Odsutno"
+                {% if evidencija.status_prisustva == "Odsutno" %}selected{% endif %}>
+                Odsutno
+            </option>
+        </select>
+
+        <button type="submit">Sačuvaj izmene</button>
+
+        <a href="{{ url_for('prisustvo') }}">Nazad na evidenciju</a>
+
+    </form>
+</section>
+
+{% endblock %}

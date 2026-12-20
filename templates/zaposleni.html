@@ -1,8 +1,8 @@
 
-
 {% extends "base.html" %}
 
 {% block content %}
+
 {% with poruke = get_flashed_messages() %}
     {% for poruka in poruke %}
         <p>{{ poruka }}</p>
@@ -12,32 +12,34 @@
 <section class="welcome">
     <h2>Evidencija zaposlenih</h2>
     <p>
-        Upravljanje podacima o zaposlenima u vrtiću Pčelica.
+        Evidencija zaposlenih u vrtiću Pčelica.
+        Administracija vodi podatke o zaposlenima.
     </p>
 </section>
 
 <section class="modules">
     <h2>Unos novog zaposlenog</h2>
 
-    <form method="POST" action="/zaposleni" class="data-form">
+    <form method="POST" action="{{ url_for('zaposleni') }}" class="data-form">
 
         <label>Ime:</label>
-        <input type="text" name="ime" required>
+        <input type="text" name="ime" maxlength="50" required>
 
         <label>Prezime:</label>
-        <input type="text" name="prezime" required>
+        <input type="text" name="prezime" maxlength="50" required>
 
         <label>JMBG:</label>
-        <input type="text" name="jmbg" maxlength="13" required>
+        <input type="text" name="jmbg" maxlength="13" minlength="13"
+               pattern="[0-9]{13}" title="JMBG mora sadržati tačno 13 cifara." required>
 
         <label>Telefon:</label>
-        <input type="text" name="telefon">
+        <input type="text" name="telefon" maxlength="20">
 
         <label>Email:</label>
-        <input type="email" name="email">
+        <input type="email" name="email" maxlength="100">
 
         <label>Radno mesto:</label>
-        <input type="text" name="radno_mesto" required>
+        <input type="text" name="radno_mesto" maxlength="100" required>
 
         <button type="submit">Sačuvaj zaposlenog</button>
 
@@ -68,8 +70,8 @@
                 <td>{{ zaposleni.ime }}</td>
                 <td>{{ zaposleni.prezime }}</td>
                 <td>{{ zaposleni.jmbg }}</td>
-                <td>{{ zaposleni.telefon }}</td>
-                <td>{{ zaposleni.email }}</td>
+                <td>{{ zaposleni.telefon or '-' }}</td>
+                <td>{{ zaposleni.email or '-' }}</td>
                 <td>{{ zaposleni.radno_mesto }}</td>
                 <td>
                     <form method="POST" action="{{ url_for('ukloni_zaposlenog') }}">
@@ -78,6 +80,10 @@
                         <button type="submit">Ukloni</button>
                     </form>
                 </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">Trenutno nema evidentiranih zaposlenih.</td>
             </tr>
             {% endfor %}
         </tbody>

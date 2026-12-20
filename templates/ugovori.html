@@ -10,19 +10,26 @@
     </p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p class="flash-message">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos novog ugovora</h2>
 
-    <form method="POST" action="/ugovori" class="data-form">
+    {% if odluke %}
+
+    <form method="POST" action="{{ url_for('ugovori') }}" class="data-form">
 
         <label>Odluka o upisu:</label>
         <select name="sifra_odluke" required>
+            <option value="">Izaberite odobrenu odluku</option>
             {% for odluka in odluke %}
-                {% if odluka.status_odluke == "Odobrena" %}
-                    <option value="{{ odluka.sifra_odluke }}">
-                        Odluka broj {{ odluka.sifra_odluke }}
-                    </option>
-                {% endif %}
+                <option value="{{ odluka.sifra_odluke }}">
+                    Odluka broj {{ odluka.sifra_odluke }}
+                </option>
             {% endfor %}
         </select>
 
@@ -48,6 +55,10 @@
         <button type="submit">Sačuvaj ugovor</button>
 
     </form>
+
+    {% else %}
+        <p>Trenutno nema odobrenih odluka za koje nije napravljen ugovor.</p>
+    {% endif %}
 </section>
 
 <section class="modules">
@@ -76,6 +87,10 @@
                 <td>{{ ugovor.datum_zavrsetka or "-" }}</td>
                 <td>{{ ugovor.status_ugovora }}</td>
                 <td>{{ ugovor.napomena or "-" }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">Još nema unetih ugovora.</td>
             </tr>
             {% endfor %}
         </tbody>

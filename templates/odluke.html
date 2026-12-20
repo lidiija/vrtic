@@ -10,17 +10,24 @@
     </p>
 </section>
 
+{% with poruke = get_flashed_messages() %}
+    {% for poruka in poruke %}
+        <p class="flash-message">{{ poruka }}</p>
+    {% endfor %}
+{% endwith %}
+
 <section class="modules">
     <h2>Unos nove odluke</h2>
 
-    <form method="POST" action="/odluke" class="data-form">
+    {% if prijave %}
+    <form method="POST" action="{{ url_for('odluke') }}" class="data-form">
 
         <label>Prijava:</label>
         <select name="sifra_prijave" required>
+            <option value="">Izaberite prijavu</option>
             {% for prijava in prijave %}
                 <option value="{{ prijava.sifra_prijave }}">
                     Prijava broj {{ prijava.sifra_prijave }}
-                    - {{ prijava.status_prijave }}
                 </option>
             {% endfor %}
         </select>
@@ -43,6 +50,9 @@
         <button type="submit">Sačuvaj odluku</button>
 
     </form>
+    {% else %}
+        <p>Trenutno nema prijava na čekanju za koje treba doneti odluku.</p>
+    {% endif %}
 </section>
 
 <section class="modules">
@@ -67,8 +77,12 @@
                 <td>{{ odluka.sifra_prijave }}</td>
                 <td>{{ odluka.datum_odluke }}</td>
                 <td>{{ odluka.status_odluke }}</td>
-                <td>{{ odluka.razlog_odbijanja }}</td>
-                <td>{{ odluka.obrazlozenje }}</td>
+                <td>{{ odluka.razlog_odbijanja or "-" }}</td>
+                <td>{{ odluka.obrazlozenje or "-" }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Još nema unetih odluka.</td>
             </tr>
             {% endfor %}
         </tbody>

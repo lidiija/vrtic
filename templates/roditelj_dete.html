@@ -3,84 +3,47 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="welcome">
-    <h2>Povezivanje roditelja i dece</h2>
-    <p>Ovde se evidentira koji roditelj je povezan sa kojim detetom.</p>
-</section>
-
-<section class="modules">
-    <h2>Dodavanje veze</h2>
-
-    <form method="POST" action="{{ url_for('roditelj_dete') }}" class="data-form">
-
-        <label>Roditelj:</label>
-        <select name="sifra_roditelja" required>
-            {% for roditelj in roditelji %}
-                <option value="{{ roditelj.sifra_roditelja }}">
-                    {{ roditelj.ime }} {{ roditelj.prezime }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label>Dete:</label>
-        <select name="sifra_deteta" required>
-            {% for dete in deca %}
-                <option value="{{ dete.sifra_deteta }}">
-                    {{ dete.ime }} {{ dete.prezime }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <button type="submit">Poveži roditelja i dete</button>
-
-    </form>
+    <h2>Evidencija roditelj–dete</h2>
+    <p>
+        Pregled veza između roditelja i dece registrovanih
+        u informacionom sistemu vrtića Pčelica.
+    </p>
 </section>
 
 <section class="modules">
     <h2>Postojeće veze</h2>
 
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Roditelj</th>
+                <th>Dete</th>
+            </tr>
+        </thead>
 
-<table class="data-table">
-    <thead>
-        <tr>
-            <th>Roditelj</th>
-            <th>Dete</th>
-            <th>Upravljanje</th>
-        </tr>
-    </thead>
+        <tbody>
+            {% for veza in veze %}
+            <tr>
+                <td>
+                    {{ veza.roditelj.ime }}
+                    {{ veza.roditelj.prezime }}
+                </td>
 
-    <tbody>
-        {% for veza in veze %}
-        <tr>
-            <td>{{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}</td>
-            <td>{{ veza.dete.ime }} {{ veza.dete.prezime }}</td>
-            <td>
-                <form method="POST"
-                      action="{{ url_for('ukloni_vezu') }}">
-                    <input type="hidden"
-                           name="sifra_roditelja"
-                           value="{{ veza.sifra_roditelja }}">
-
-                    <input type="hidden"
-                           name="sifra_deteta"
-                           value="{{ veza.sifra_deteta }}">
-
-                    <button type="submit">
-                        Ukloni vezu
-                    </button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
+                <td>
+                    {{ veza.dete.ime }}
+                    {{ veza.dete.prezime }}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">
+                    Trenutno nema evidentiranih veza.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </section>
 
 {% endblock %}
