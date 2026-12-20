@@ -20,16 +20,16 @@
 <section class="modules">
     <h2>Unos prisustva</h2>
 
-    {% if veze %}
+    {% if deca %}
     <form method="POST"
           action="{{ url_for('prisustvo') }}"
           class="data-form">
 
         <label>Dete:</label>
-        <select name="veza" required>
-            {% for veza in veze %}
-                <option value="{{ veza.sifra_roditelja }}-{{ veza.sifra_deteta }}">
-                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
+        <select name="sifra_deteta" required>
+            {% for dete in deca %}
+                <option value="{{ dete.sifra_deteta }}">
+                    {{ dete.ime }} {{ dete.prezime }}
                 </option>
             {% endfor %}
         </select>
@@ -44,7 +44,6 @@
         </select>
 
         <button type="submit">Sačuvaj evidenciju</button>
-
     </form>
     {% else %}
         <p>Trenutno nema evidentirane dece za izbor.</p>
@@ -69,26 +68,15 @@
             {% for evidencija in evidencije %}
             <tr>
                 <td>{{ evidencija.sifra_evidencije }}</td>
-
                 <td>
-                    {% set dete = namespace(podatak=none) %}
-
-                    {% for veza in veze %}
-                        {% if veza.sifra_roditelja == evidencija.sifra_roditelja and veza.sifra_deteta == evidencija.sifra_deteta %}
-                            {% set dete.podatak = veza.dete %}
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if dete.podatak %}
-                        {{ dete.podatak.ime }} {{ dete.podatak.prezime }}
+                    {% if evidencija.dete %}
+                        {{ evidencija.dete.ime }} {{ evidencija.dete.prezime }}
                     {% else %}
                         -
                     {% endif %}
                 </td>
-
                 <td>{{ evidencija.datum }}</td>
                 <td>{{ evidencija.status_prisustva }}</td>
-
                 <td>
                     <a href="{{ url_for('izmeni_prisustvo', sifra_evidencije=evidencija.sifra_evidencije) }}">
                         Izmeni

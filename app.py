@@ -136,7 +136,7 @@ def kapaciteti():
 def ukloni_kapacitet():
 
     try:
-        sifra = int(request.form["sifra_kapaciteta"])
+        sifra = request.form["sifra_kapaciteta"]
 
         kapacitet = db.session.get(Kapacitet, sifra)
 
@@ -222,12 +222,12 @@ def zaposleni():
 def ukloni_zaposlenog():
 
     try:
-        sifra = int(request.form["sifra_zaposlenog"])
+        sifra = request.form["sifra_zaposlenog"]
     except (ValueError, KeyError):
         flash("Neispravna šifra zaposlenog.")
         return redirect(url_for("zaposleni"))
 
-    zaposleni = Zaposleni.query.get(sifra)
+    zaposleni = db.session.get(Zaposleni, sifra)
 
     if zaposleni is None:
         flash("Izabrani zaposleni ne postoji.")
@@ -254,7 +254,7 @@ def odluke():
 
     if request.method == "POST":
         try:
-            sifra_prijave = int(request.form["sifra_prijave"])
+            sifra_prijave = request.form["sifra_prijave"]
 
             prijava = db.session.get(
                 PrijavaZaUpis,
@@ -342,7 +342,7 @@ def ugovori():
 
     if request.method == "POST":
         try:
-            sifra_odluke = int(request.form["sifra_odluke"])
+            sifra_odluke = request.form["sifra_odluke"]
 
             odluka = db.session.get(
                 OdlukaOUpisu,
@@ -439,124 +439,109 @@ def ugovori():
     )
 
 
+
 @app.route("/prisustvo", methods=["GET", "POST"])
 def prisustvo():
-
     if request.method == "POST":
+        sifra_deteta = request.form.get("sifra_deteta")
+        datum_unos = request.form.get("datum")
+        status = request.form.get("status_prisustva")
+
+        dete = db.session.get(Dete, sifra_deteta)
+
+        if not dete:
+            flash("Izabrano dete ne postoji.")
+            return redirect(url_for("prisustvo"))
+
         try:
-            sifre = request.form["veza"].split("-")
+            datum = datetime.strptime(datum_unos, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            flash("Unesite ispravan datum.")
+            return redirect(url_for("prisustvo"))
 
-            if len(sifre) != 2:
-                raise ValueError
+        if status not in ["Prisutno", "Odsutno"]:
+            flash("Izaberite ispravan status prisustva.")
+            return redirect(url_for("prisustvo"))
 
-            sifra_roditelja = int(sifre[0])
-            sifra_deteta = int(sifre[1])
+        postoji = EvidencijaPrisustva.query.filter_by(
+            sifra_deteta=sifra_deteta,
+            datum=datum
+        ).first()
 
-            datum = datetime.strptime(
-                request.form["datum"], "%Y-%m-%d"
-            ).date()
+        if postoji:
+            flash("Za izabrano dete već postoji evidencija za taj datum.")
+            return redirect(url_for("prisustvo"))
 
-            status = request.form["status_prisustva"]
+        nova_evidencija = EvidencijaPrisustva(
+            sifra_deteta=sifra_deteta,
+            datum=datum,
+            status_prisustva=status
+        )
 
-            if status not in ["Prisutno", "Odsutno"]:
-                raise ValueError
+        db.session.add(nova_evidencija)
+        db.session.commit()
 
-            veza = db.session.get(
-                RoditeljDete,
-                (sifra_roditelja, sifra_deteta)
-            )
-
-            if veza is None:
-                flash("Izabrana veza roditelja i deteta ne postoji.")
-                return redirect(url_for("prisustvo"))
-
-            postoji = EvidencijaPrisustva.query.filter_by(
-                sifra_roditelja=sifra_roditelja,
-                sifra_deteta=sifra_deteta,
-                datum=datum
-            ).first()
-
-            if postoji:
-                flash("Prisustvo za ovo dete je već evidentirano za izabrani datum.")
-                return redirect(url_for("prisustvo"))
-
-            nova_evidencija = EvidencijaPrisustva(
-                sifra_roditelja=sifra_roditelja,
-                sifra_deteta=sifra_deteta,
-                datum=datum,
-                status_prisustva=status
-            )
-
-            db.session.add(nova_evidencija)
-            db.session.commit()
-
-            flash("Evidencija prisustva je uspešno sačuvana.")
-
-        except (ValueError, IntegrityError):
-            db.session.rollback()
-            flash("Evidencija nije sačuvana. Proverite unete podatke.")
-
+        flash("Evidencija prisustva je uspešno sačuvana.")
         return redirect(url_for("prisustvo"))
 
-    sve_veze = RoditeljDete.query.all()
-    sve_evidencije = EvidencijaPrisustva.query.all()
+    deca = Dete.query.order_by(Dete.prezime, Dete.ime).all()
+
+    evidencije = EvidencijaPrisustva.query.order_by(
+        EvidencijaPrisustva.datum.desc()
+    ).all()
 
     return render_template(
         "prisustvo.html",
-        veze=sve_veze,
-        evidencije=sve_evidencije
+        deca=deca,
+        evidencije=evidencije
     )
 
 
-@app.route("/ukloni-prisustvo", methods=["POST"])
-@app.route("/izmeni-prisustvo/<int:sifra_evidencije>", methods=["GET", "POST"])
+@app.route("/izmeni-prisustvo/<string:sifra_evidencije>", methods=["GET", "POST"])
 def izmeni_prisustvo(sifra_evidencije):
+    evidencija = db.session.get(EvidencijaPrisustva, sifra_evidencije)
 
-    evidencija = db.session.get(
-        EvidencijaPrisustva,
-        sifra_evidencije
-    )
-
-    if evidencija is None:
-        flash("Izabrana evidencija prisustva ne postoji.")
+    if not evidencija:
+        flash("Evidencija prisustva nije pronađena.")
         return redirect(url_for("prisustvo"))
 
     if request.method == "POST":
+        datum_unos = request.form.get("datum")
+        status = request.form.get("status_prisustva")
+
         try:
-            datum = datetime.strptime(
-                request.form["datum"], "%Y-%m-%d"
-            ).date()
+            datum = datetime.strptime(datum_unos, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            flash("Unesite ispravan datum.")
+            return redirect(
+                url_for("izmeni_prisustvo", sifra_evidencije=sifra_evidencije)
+            )
 
-            status = request.form["status_prisustva"]
+        if status not in ["Prisutno", "Odsutno"]:
+            flash("Izaberite ispravan status prisustva.")
+            return redirect(
+                url_for("izmeni_prisustvo", sifra_evidencije=sifra_evidencije)
+            )
 
-            if status not in ["Prisutno", "Odsutno"]:
-                raise ValueError
+        postoji = EvidencijaPrisustva.query.filter(
+            EvidencijaPrisustva.sifra_deteta == evidencija.sifra_deteta,
+            EvidencijaPrisustva.datum == datum,
+            EvidencijaPrisustva.sifra_evidencije != sifra_evidencije
+        ).first()
 
-            postoji = EvidencijaPrisustva.query.filter(
-                EvidencijaPrisustva.sifra_roditelja == evidencija.sifra_roditelja,
-                EvidencijaPrisustva.sifra_deteta == evidencija.sifra_deteta,
-                EvidencijaPrisustva.datum == datum,
-                EvidencijaPrisustva.sifra_evidencije != sifra_evidencije
-            ).first()
+        if postoji:
+            flash("Za ovo dete već postoji evidencija za izabrani datum.")
+            return redirect(
+                url_for("izmeni_prisustvo", sifra_evidencije=sifra_evidencije)
+            )
 
-            if postoji:
-                flash("Za ovo dete već postoji evidencija za izabrani datum.")
-                return redirect(url_for(
-                    "izmeni_prisustvo",
-                    sifra_evidencije=sifra_evidencije
-                ))
+        evidencija.datum = datum
+        evidencija.status_prisustva = status
 
-            evidencija.datum = datum
-            evidencija.status_prisustva = status
+        db.session.commit()
 
-            db.session.commit()
-
-            flash("Evidencija prisustva je uspešno izmenjena.")
-            return redirect(url_for("prisustvo"))
-
-        except (ValueError, IntegrityError):
-            db.session.rollback()
-            flash("Izmena nije sačuvana. Proverite unete podatke.")
+        flash("Evidencija prisustva je uspešno izmenjena.")
+        return redirect(url_for("prisustvo"))
 
     return render_template(
         "izmeni_prisustvo.html",
@@ -564,16 +549,15 @@ def izmeni_prisustvo(sifra_evidencije):
     )
 
 
-@app.route("/odsustva", methods=["GET"])
+@app.route("/odsustva")
 def odsustva():
-
-    sva_odsustva = NajavaOdsustva.query.all()
-    sve_veze = RoditeljDete.query.all()
+    odsustva = NajavaOdsustva.query.order_by(
+        NajavaOdsustva.datum_od.desc()
+    ).all()
 
     return render_template(
         "odsustvo.html",
-        odsustva=sva_odsustva,
-        veze=sve_veze
+        odsustva=odsustva
     )
 
 

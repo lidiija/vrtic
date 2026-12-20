@@ -1,5 +1,4 @@
 
-
 {% extends "base.html" %}
 
 {% block content %}
@@ -35,23 +34,13 @@
             {% for odsustvo in odsustva %}
             <tr>
                 <td>{{ odsustvo.sifra_najave }}</td>
-
                 <td>
-                    {% set dete = namespace(podatak=none) %}
-
-                    {% for veza in veze %}
-                        {% if veza.sifra_roditelja == odsustvo.sifra_roditelja and veza.sifra_deteta == odsustvo.sifra_deteta %}
-                            {% set dete.podatak = veza.dete %}
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if dete.podatak %}
-                        {{ dete.podatak.ime }} {{ dete.podatak.prezime }}
+                    {% if odsustvo.dete %}
+                        {{ odsustvo.dete.ime }} {{ odsustvo.dete.prezime }}
                     {% else %}
                         -
                     {% endif %}
                 </td>
-
                 <td>{{ odsustvo.datum_od }}</td>
                 <td>{{ odsustvo.datum_do }}</td>
                 <td>{{ odsustvo.razlog or "-" }}</td>
