@@ -146,6 +146,52 @@ class Zaposleni(db.Model):
     email = db.Column(db.String(100))
     radno_mesto = db.Column(db.String(100), nullable=False)
 
+
+class Korisnik(db.Model):
+    __tablename__ = "korisnik"
+
+    sifra_korisnika = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    email = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    lozinka_hash = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    uloga = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    sifra_roditelja = db.Column(
+        db.String(36),
+        db.ForeignKey("roditelj.sifra_roditelja"),
+        unique=True,
+        nullable=True
+    )
+
+    sifra_zaposlenog = db.Column(
+        db.String(36),
+        db.ForeignKey("zaposleni.sifra_zaposlenog"),
+        unique=True,
+        nullable=True
+    )
+
+    roditelj = db.relationship("Roditelj")
+    zaposleni = db.relationship("Zaposleni")
+
+
+
+
 class EvidencijaPrisustva(db.Model):
     __tablename__ = "evidencija_prisustva"
 
@@ -214,6 +260,34 @@ class Uplata(db.Model):
 
     datum_uplate = db.Column(db.Date, nullable=False)
     nacin_placanja = db.Column(db.String(50))
+
+class PrijavaUplate(db.Model):
+    __tablename__ = "prijava_uplate"
+
+    sifra_prijave_uplate = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    sifra_fakture = db.Column(
+        db.String(36),
+        db.ForeignKey("faktura.sifra_fakture"),
+        nullable=False
+    )
+
+    datum_uplate = db.Column(db.Date, nullable=False)
+
+    nacin_placanja = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="Na čekanju"
+    )
 
 
 class Refundacija(db.Model):

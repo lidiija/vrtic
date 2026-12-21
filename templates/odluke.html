@@ -27,7 +27,12 @@
             <option value="">Izaberite prijavu</option>
             {% for prijava in prijave %}
                 <option value="{{ prijava.sifra_prijave }}">
-                    Prijava broj {{ prijava.sifra_prijave }}
+                    Prijava {{ loop.index }} -
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
+                            {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                        {% endif %}
+                    {% endfor %}
                 </option>
             {% endfor %}
         </select>
@@ -61,8 +66,8 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra odluke</th>
-                <th>Šifra prijave</th>
+                <th>Redni broj</th>
+                <th>Prijava</th>
                 <th>Datum odluke</th>
                 <th>Status odluke</th>
                 <th>Razlog odbijanja</th>
@@ -73,9 +78,15 @@
         <tbody>
             {% for odluka in odluke %}
             <tr>
-                <td>{{ odluka.sifra_odluke }}</td>
-                <td>{{ odluka.sifra_prijave }}</td>
-                <td>{{ odluka.datum_odluke }}</td>
+                <td>{{ loop.index }}</td>
+                <td>
+                    {% for prijava in prijave %}
+                        {% if prijava.sifra_prijave == odluka.sifra_prijave %}
+                            Prijava - {{ prijava.sifra_prijave[:8] }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{ odluka.datum_odluke.strftime('%d.%m.%Y') }}</td>
                 <td>{{ odluka.status_odluke }}</td>
                 <td>{{ odluka.razlog_odbijanja or "-" }}</td>
                 <td>{{ odluka.obrazlozenje or "-" }}</td>

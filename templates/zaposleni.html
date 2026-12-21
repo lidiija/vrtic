@@ -1,4 +1,5 @@
 
+ 
 {% extends "base.html" %}
 
 {% block content %}
@@ -11,10 +12,7 @@
 
 <section class="welcome">
     <h2>Evidencija zaposlenih</h2>
-    <p>
-        Evidencija zaposlenih u vrtiću Pčelica.
-        Administracija vodi podatke o zaposlenima.
-    </p>
+    <p>Evidencija zaposlenih u vrtiću Pčelica.</p>
 </section>
 
 <section class="modules">
@@ -30,18 +28,21 @@
 
         <label>JMBG:</label>
         <input type="text" name="jmbg" maxlength="13" minlength="13"
-               pattern="[0-9]{13}" title="JMBG mora sadržati tačno 13 cifara." required>
+               pattern="[0-9]{13}" required>
 
         <label>Telefon:</label>
         <input type="text" name="telefon" maxlength="20">
 
-        <label>Email:</label>
-        <input type="email" name="email" maxlength="100">
+        <label>E-mail za prijavu:</label>
+        <input type="email" name="email" maxlength="100" required>
+
+        <label>Početna lozinka:</label>
+        <input type="password" name="lozinka" minlength="8" required>
 
         <label>Radno mesto:</label>
         <input type="text" name="radno_mesto" maxlength="100" required>
 
-        <button type="submit">Sačuvaj zaposlenog</button>
+        <button type="submit">Sačuvaj zaposlenog i nalog</button>
 
     </form>
 </section>
@@ -52,7 +53,7 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra zaposlenog</th>
+                <th>Šifra</th>
                 <th>Ime</th>
                 <th>Prezime</th>
                 <th>JMBG</th>
@@ -65,8 +66,8 @@
 
         <tbody>
             {% for zaposleni in zaposleni %}
-            <tr>
-                <td>{{ zaposleni.sifra_zaposlenog }}</td>
+<tr>
+    <td>{{ loop.index }}</td>
                 <td>{{ zaposleni.ime }}</td>
                 <td>{{ zaposleni.prezime }}</td>
                 <td>{{ zaposleni.jmbg }}</td>

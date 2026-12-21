@@ -3,12 +3,6 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p class="flash-message">{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="welcome">
     <h2>Prijave za upis dece</h2>
     <p>
@@ -23,7 +17,7 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra prijave</th>
+                <th>Redni broj</th>
                 <th>Roditelj</th>
                 <th>Dete</th>
                 <th>Datum prijave</th>
@@ -35,7 +29,7 @@
         <tbody>
             {% for prijava in prijave %}
             <tr>
-                <td>{{ prijava.sifra_prijave }}</td>
+                <td>{{ loop.index }}</td>
 
                 <td>
                     {% for veza in veze %}
@@ -53,7 +47,7 @@
                     {% endfor %}
                 </td>
 
-                <td>{{ prijava.datum_prijave }}</td>
+                <td>{{ prijava.datum_prijave.strftime('%d.%m.%Y') }}</td>
                 <td>{{ prijava.status_prijave }}</td>
                 <td>{{ prijava.napomena or "-" }}</td>
             </tr>

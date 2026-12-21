@@ -54,7 +54,7 @@
         <tbody>
             {% for kapacitet in kapaciteti %}
             <tr>
-                <td>{{ kapacitet.sifra_kapaciteta }}</td>
+                <td>{{ loop.index }}</td>
                 <td>{{ kapacitet.naziv_grupe }}</td>
                 <td>{{ kapacitet.broj_mesta }}</td>
                 <td>{{ kapacitet.opis or "-" }}</td>

@@ -28,7 +28,16 @@
             <option value="">Izaberite odobrenu odluku</option>
             {% for odluka in odluke %}
                 <option value="{{ odluka.sifra_odluke }}">
-                    Odluka broj {{ odluka.sifra_odluke }}
+                    Odluka {{ loop.index }} -
+                    {% for prijava in prijave %}
+                        {% if prijava.sifra_prijave == odluka.sifra_prijave %}
+                            {% for veza in veze %}
+                                {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
+                                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
                 </option>
             {% endfor %}
         </select>
@@ -67,8 +76,8 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra ugovora</th>
-                <th>Šifra odluke</th>
+                <th>Redni broj ugovora</th>
+                <th>Odluka</th>
                 <th>Datum zaključenja</th>
                 <th>Datum početka</th>
                 <th>Datum završetka</th>
@@ -80,11 +89,23 @@
         <tbody>
             {% for ugovor in ugovori %}
             <tr>
-                <td>{{ ugovor.sifra_ugovora }}</td>
-                <td>{{ ugovor.sifra_odluke }}</td>
-                <td>{{ ugovor.datum_zakljucenja }}</td>
-                <td>{{ ugovor.datum_pocetka }}</td>
-                <td>{{ ugovor.datum_zavrsetka or "-" }}</td>
+                <td>{{ loop.index }}</td>
+                <td>
+                    {% for odluka in odluke %}
+                        {% if odluka.sifra_odluke == ugovor.sifra_odluke %}
+                            Odluka {{ loop.index }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{ ugovor.datum_zakljucenja.strftime('%d.%m.%Y') }}</td>
+                <td>{{ ugovor.datum_pocetka.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    {% if ugovor.datum_zavrsetka %}
+                        {{ ugovor.datum_zavrsetka.strftime('%d.%m.%Y') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
                 <td>{{ ugovor.status_ugovora }}</td>
                 <td>{{ ugovor.napomena or "-" }}</td>
             </tr>

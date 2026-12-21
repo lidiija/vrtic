@@ -1,39 +1,25 @@
-
+ 
 {% extends "base.html" %}
 
 {% block content %}
 
 <section class="welcome">
     <h2>Dobro došli u informacioni sistem vrtića Pčelica</h2>
-    <p>
-        Sistem omogućava jednostavno vođenje administrativnih poslova
-        vrtića, evidenciju dece i roditelja, prijave za upis,
-        prisustvo i odsustvo dece.
-    </p>
+    <p>Izaberite način pristupa informacionom sistemu.</p>
 </section>
 
 <section class="modules">
-    <h2>Administrativni modul</h2>
+    <h2>Pristup roditelja</h2>
+    <p>Nemate nalog? Registrujte se.</p>
+    <a href="{{ url_for('registracija_roditelja') }}">Registracija roditelja</a>
+    <p>Već imate nalog?</p>
+    <a href="{{ url_for('ulaz_roditelja') }}">Prijava roditelja</a>
+</section>
 
-    <div class="module-list">
-        <a href="{{ url_for('roditelji') }}">Evidencija roditelja</a>
-        <a href="{{ url_for('deca') }}">Evidencija dece</a>
-        <a href="{{ url_for('prijave') }}">Prijave za upis</a>
-        <a href="{{ url_for('kapaciteti') }}">Kapacitet vrtića</a>
-        <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
-        <a href="{{ url_for('odluke') }}">Odluke o upisu</a>
-        <a href="{{ url_for('ugovori') }}">Ugovori</a>
-        <a href="{{ url_for('prisustvo') }}">Evidencija prisustva</a>
-        <a href="{{ url_for('odsustva') }}">Najava odsustva</a>
-        <a href="{{ url_for('fakture') }}">Fakture</a>
-        <a href="{{ url_for('uplate') }}">Uplate</a>
-        <a href="{{ url_for('refundacije') }}">Refundacije</a>
-        <a href="/finansijski-pregled">Finansijski pregled</a>
-        <a href="/dugovanja">Dospela dugovanja</a>
-        <a href="{{ url_for('finansijski_izvestaji') }}">
-    Finansijski izveštaji po mesecima
-</a>
-    </div>
+<section class="modules">
+    <h2>Pristup zaposlenih</h2>
+    <p>Pristup administrativnom delu sistema.</p>
+    <a href="{{ url_for('ulaz_zaposlenog') }}">Prijava zaposlenih</a>
 </section>
 
 {% endblock %}

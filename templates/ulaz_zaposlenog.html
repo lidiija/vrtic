@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Prijava zaposlenih</h2>
+    <p>Unesite podatke za pristup administrativnom sistemu.</p>
+</section>
+
+<section class="modules">
+    {% with poruke = get_flashed_messages() %}
+        {% for poruka in poruke %}
+            <p class="flash-message">{{ poruka }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>E-mail adresa</label>
+        <input type="email" name="email" required>
+
+        <label>Lozinka</label>
+        <input type="password" name="lozinka" required>
+
+        <button type="submit">Prijavi se</button>
+    </form>
+</section>
+
+{% endblock %}

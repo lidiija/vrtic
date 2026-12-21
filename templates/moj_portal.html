@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Moj roditeljski portal</h2>
+    <p>Dobro došli, {{ roditelj.ime }} {{ roditelj.prezime }}!</p>
+</section>
+
+<section class="modules">
+    <h3>Moji podaci</h3>
+
+    <p><strong>Ime i prezime:</strong>
+        {{ roditelj.ime }} {{ roditelj.prezime }}
+    </p>
+
+    <p><strong>E-mail:</strong> {{ roditelj.email or "-" }}</p>
+
+    <p><strong>Telefon:</strong> {{ roditelj.telefon or "-" }}</p>
+
+    <p><strong>Adresa:</strong> {{ roditelj.adresa or "-" }}</p>
+</section>
+
+<section class="modules">
+    <h3>Moja deca</h3>
+
+    {% if deca %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ime i prezime</th>
+                    <th>Datum rođenja</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for dete in deca %}
+                <tr>
+                    <td>{{ dete.ime }} {{ dete.prezime }}</td>
+                    <td>{{ dete.datum_rodjenja.strftime('%d.%m.%Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Trenutno nemate evidentiranu decu.</p>
+    {% endif %}
+</section>
+
+<section class="welcome">
+    <h3>Upis deteta</h3>
+    <p>Želite da prijavite dete za upis u naš vrtić?</p>
+
+    <a href="{{ url_for('prijava_deteta_roditelja') }}">
+        Prijavi dete za upis
+    </a>
+</section>
+
+<section class="welcome">
+    <h3>Finansije</h3>
+    <p>Pregled vaših faktura, uplata i refundacija.</p>
+
+    <a href="{{ url_for('finansije_roditelja') }}">
+        Moje finansije
+    </a>
+</section>
+
+<p>
+    <a href="{{ url_for('odjava') }}">Odjavi se</a>
+</p>
+
+{% endblock %}

@@ -13,27 +13,40 @@
         <h1>Vrtić Pčelica</h1>
 
         <nav>
-            <a href="{{ url_for('pocetna') }}">Početna</a>
-            <a href="{{ url_for('roditelji') }}">Roditelji</a>
-            <a href="{{ url_for('deca') }}">Deca</a>
-            <a href="{{ url_for('roditelj_dete') }}">Povezivanje roditelja i dece</a>
-            <a href="{{ url_for('prijave') }}">Prijave za upis</a>
-            <a href="{{ url_for('kapaciteti') }}">Kapacitet</a>
-            <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
-            <a href="{{ url_for('odluke') }}">Odluke</a>
-            <a href="{{ url_for('ugovori') }}">Ugovori</a>
-            <a href="{{ url_for('prisustvo') }}">Prisustvo</a>
-            <a href="{{ url_for('odsustva') }}">Odsustvo</a>
-            <a href="{{ url_for('fakture') }}">Fakture</a>
-            <a href="{{ url_for('uplate') }}">Uplate</a>
-            <a href="{{ url_for('refundacije') }}">Refundacije</a>
-            <a href="{{ url_for('finansijski_pregled') }}">Finansijski pregled</a>
-            <a href="{{ url_for('dugovanja') }}">Dugovanja</a>
-            <a href="{{ url_for('finansijski_izvestaji') }}">Finansijski izveštaji</a>
+            {% if session.get('uloga') == 'zaposleni' %}
+                <a href="{{ url_for('administracija') }}">Administracija</a>
+                <a href="{{ url_for('roditelji') }}">Roditelji</a>
+                <a href="{{ url_for('deca') }}">Deca</a>
+                <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+                <a href="{{ url_for('kapaciteti') }}">Kapaciteti</a>
+                <a href="{{ url_for('prijave') }}">Prijave za upis</a>
+                <a href="{{ url_for('odluke') }}">Odluke o upisu</a>
+                <a href="{{ url_for('ugovori') }}">Ugovori</a>
+                <a href="{{ url_for('fakture') }}">Fakture</a>
+                <a href="{{ url_for('uplate') }}">Uplate</a>
+                <a href="{{ url_for('refundacije') }}">Refundacije</a>
+                <a href="{{ url_for('promena_lozinke') }}">Promena lozinke</a>
+                <a href="{{ url_for('odjava') }}">Odjava</a>
+
+            {% elif session.get('uloga') == 'roditelj' %}
+                <a href="{{ url_for('moj_portal') }}">Moj portal</a>
+                <a href="{{ url_for('finansije_roditelja') }}">Moje finansije</a>
+                <a href="{{ url_for('odjava') }}">Odjava</a>
+            {% endif %}
         </nav>
     </header>
 
     <main>
+        {% with poruke = get_flashed_messages() %}
+            {% if poruke %}
+                <div class="flash-message">
+                    {% for poruka in poruke %}
+                        <p>{{ poruka }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
         {% block content %}
         {% endblock %}
     </main>

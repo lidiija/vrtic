@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Moje finansije</h2>
+<p>Pregled faktura, uplata i refundacija za vašu decu.</p>
+
+<h3>Fakture</h3>
+
+<table>
+    <tr>
+        <th>Dete</th>
+        <th>Datum izdavanja</th>
+        <th>Datum dospeća</th>
+        <th>Iznos</th>
+        <th>Status</th>
+        <th>Prijava uplate</th>
+    </tr>
+
+    {% for faktura, dete in fakture %}
+    <tr>
+        <td>{{ dete.ime }} {{ dete.prezime }}</td>
+        <td>{{ faktura.datum_izdavanja.strftime('%d.%m.%Y') }}</td>
+        <td>{{ faktura.datum_dospeca.strftime('%d.%m.%Y') }}</td>
+        <td>{{ "%.2f"|format(faktura.iznos) }} RSD</td>
+        <td>{{ faktura.status_fakture }}</td>
+        <td>
+            {% set zahtev = namespace(pending=false) %}
+
+            {% for prijava in prijave_uplata %}
+                {% if prijava.sifra_fakture == faktura.sifra_fakture
+                      and prijava.status == "Na čekanju" %}
+                    {% set zahtev.pending = true %}
+                {% endif %}
+            {% endfor %}
+
+            {% if faktura.status_fakture in ["Neplaćena", "Neplacena"]
+                  and not zahtev.pending %}
+
+                <form method="POST"
+                      action="{{ url_for('prijavi_uplatu_roditelja', sifra_fakture=faktura.sifra_fakture) }}">
+
+                    <label>Datum uplate:</label>
+                    <input type="date" name="datum_uplate" required>
+
+                    <label>Način plaćanja:</label>
+                    <select name="nacin_placanja" required>
+                        <option value="">Izaberite</option>
+                        <option value="Gotovina">Gotovina</option>
+                        <option value="Uplata na račun">Uplata na račun</option>
+                        <option value="Kartica">Kartica</option>
+                    </select>
+
+                    <button type="submit">Prijavi uplatu</button>
+                </form>
+
+            {% elif zahtev.pending %}
+                <strong>Prijava čeka potvrdu vrtića.</strong>
+
+            {% else %}
+                -
+            {% endif %}
+        </td>
+    </tr>
+
+    {% else %}
+    <tr>
+        <td colspan="6">Nemate evidentiranih faktura.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Prijave uplata</h3>
+
+<table>
+    <tr>
+        <th>Datum prijave</th>
+        <th>Način plaćanja</th>
+        <th>Status</th>
+    </tr>
+
+    {% for prijava in prijave_uplata %}
+    <tr>
+        <td>{{ prijava.datum_uplate.strftime('%d.%m.%Y') }}</td>
+        <td>{{ prijava.nacin_placanja }}</td>
+        <td>{{ prijava.status }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">Nemate prijavljenih uplata.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Uplate</h3>
+
+<table>
+    <tr>
+        <th>Datum uplate</th>
+        <th>Iznos fakture</th>
+        <th>Način plaćanja</th>
+    </tr>
+
+    {% for uplata, faktura in uplate %}
+    <tr>
+        <td>{{ uplata.datum_uplate.strftime('%d.%m.%Y') }}</td>
+        <td>{{ "%.2f"|format(faktura.iznos) }} RSD</td>
+        <td>{{ uplata.nacin_placanja }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">Nemate evidentiranih uplata.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Refundacije</h3>
+
+<table>
+    <tr>
+        <th>Datum refundacije</th>
+        <th>Iznos</th>
+        <th>Razlog</th>
+    </tr>
+
+    {% for refundacija, uplata, faktura in refundacije %}
+    <tr>
+        <td>{{ refundacija.datum_refundacije.strftime('%d.%m.%Y') }}</td>
+        <td>{{ "%.2f"|format(refundacija.iznos_refundacije) }} RSD</td>
+        <td>{{ refundacija.razlog or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">Nemate evidentiranih refundacija.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

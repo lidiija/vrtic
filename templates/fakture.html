@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -21,9 +22,10 @@
 
         <label for="sifra_ugovora">Ugovor:</label>
         <select id="sifra_ugovora" name="sifra_ugovora" required>
+            <option value="">Izaberite ugovor</option>
             {% for ugovor in ugovori %}
             <option value="{{ ugovor.sifra_ugovora }}">
-                Ugovor broj {{ ugovor.sifra_ugovora }}
+                Ugovor {{ loop.index }}
             </option>
             {% endfor %}
         </select>
@@ -77,8 +79,8 @@
     <table>
         <thead>
             <tr>
-                <th>Šifra fakture</th>
-                <th>Šifra ugovora</th>
+                <th>Redni broj fakture</th>
+                <th>Ugovor</th>
                 <th>Datum izdavanja</th>
                 <th>Datum dospeća</th>
                 <th>Iznos (RSD)</th>
@@ -92,10 +94,18 @@
             {% set uplata = uplate_po_fakturi.get(faktura.sifra_fakture) %}
 
             <tr>
-                <td>{{ faktura.sifra_fakture }}</td>
-                <td>{{ faktura.sifra_ugovora }}</td>
-                <td>{{ faktura.datum_izdavanja }}</td>
-                <td>{{ faktura.datum_dospeca }}</td>
+                <td>{{ loop.index }}</td>
+
+                <td>
+                    {% for ugovor in ugovori %}
+                        {% if ugovor.sifra_ugovora == faktura.sifra_ugovora %}
+                            Ugovor {{ loop.index }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+
+                <td>{{ faktura.datum_izdavanja.strftime('%d.%m.%Y') }}</td>
+                <td>{{ faktura.datum_dospeca.strftime('%d.%m.%Y') }}</td>
                 <td>{{ faktura.iznos }}</td>
                 <td>{{ faktura.status_fakture }}</td>
                 <td>

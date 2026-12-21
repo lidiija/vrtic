@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Prijava deteta za upis</h2>
+    <p>Popunite podatke o detetu i izaberite željenu grupu.</p>
+</section>
+
+<section class="modules">
+    <form method="POST">
+
+        <label>Ime deteta *</label>
+        <input type="text" name="ime" required>
+
+        <label>Prezime deteta *</label>
+        <input type="text" name="prezime" required>
+
+        <label>JMBG deteta *</label>
+        <input type="text" name="jmbg"
+               maxlength="13" minlength="13"
+               pattern="[0-9]{13}" required>
+
+        <label>Datum rođenja *</label>
+        <input type="date" name="datum_rodjenja" required>
+
+        <label>Pol</label>
+        <select name="pol">
+            <option value="">Izaberite</option>
+            <option value="Muški">Muški</option>
+            <option value="Ženski">Ženski</option>
+        </select>
+
+        <label>Adresa</label>
+        <input type="text" name="adresa">
+
+        <label>Željena grupa *</label>
+        <select name="sifra_kapaciteta" required>
+            <option value="">Izaberite grupu</option>
+            {% for grupa in grupe %}
+                <option value="{{ grupa.sifra_kapaciteta }}">
+                    {{ grupa.naziv_grupe }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Napomena</label>
+        <textarea name="napomena" rows="3"></textarea>
+
+        <button type="submit">Pošalji prijavu</button>
+
+    </form>
+</section>
+
+<p>
+    <a href="{{ url_for('moj_portal') }}">Nazad na moj portal</a>
+</p>
+
+{% endblock %}

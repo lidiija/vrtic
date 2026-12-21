@@ -1,5 +1,6 @@
-
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
 from sqlalchemy import text, func
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
@@ -11,9 +12,9 @@ from models import (
     db, Roditelj, Dete, RoditeljDete,
     PrijavaZaUpis, Kapacitet, Zaposleni,
     OdlukaOUpisu, Ugovor, EvidencijaPrisustva,
-    NajavaOdsustva, Faktura, Uplata, Refundacija
+    NajavaOdsustva, Faktura, Uplata, PrijavaUplate,
+    Refundacija, Korisnik
 )
-
 
 load_dotenv()
 
@@ -30,6 +31,101 @@ if not app.config["SQLALCHEMY_DATABASE_URI"]:
     raise RuntimeError("DATABASE_URL nije podešen u .env fajlu.")
 
 db.init_app(app)
+
+def zaposleni_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if session.get("uloga") != "zaposleni":
+            flash("Morate biti prijavljeni kao zaposleni.")
+            return redirect(url_for("ulaz_zaposlenog"))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+@app.before_request
+def zastiti_administraciju():
+    javne_rute = {
+        "pocetna",
+        "registracija_roditelja",
+        "ulaz_roditelja",
+        "ulaz_zaposlenog",
+        "odjava",
+        "moj_portal",
+        "static",
+        "finansije_roditelja",
+        "prijava_deteta_roditelja",
+        "prijavi_uplatu_roditelja",
+    }
+
+    if request.endpoint is None or request.endpoint in javne_rute:
+        return
+
+    if session.get("uloga") != "zaposleni":
+        flash("Morate biti prijavljeni kao zaposleni.")
+        return redirect(url_for("ulaz_zaposlenog"))
+
+
+@app.route(
+    "/potvrdi-prijavu-uplate/<string:sifra_prijave_uplate>",
+    methods=["POST"]
+)
+@zaposleni_required
+def potvrdi_prijavu_uplate(sifra_prijave_uplate):
+    prijava = db.session.get(PrijavaUplate, sifra_prijave_uplate)
+
+    if prijava is None or prijava.status != "Na čekanju":
+        flash("Prijava nije pronađena ili je već obrađena.")
+        return redirect(url_for("uplate"))
+
+    faktura = db.session.get(Faktura, prijava.sifra_fakture)
+
+    if faktura is None:
+        flash("Faktura nije pronađena.")
+        return redirect(url_for("uplate"))
+
+    if faktura.status_fakture not in ["Neplaćena", "Neplacena"]:
+        flash("Faktura više nije neplaćena.")
+        return redirect(url_for("uplate"))
+
+    if Uplata.query.filter_by(
+        sifra_fakture=faktura.sifra_fakture
+    ).first():
+        flash("Uplata za ovu fakturu već postoji.")
+        return redirect(url_for("uplate"))
+
+    nova_uplata = Uplata(
+        sifra_fakture=faktura.sifra_fakture,
+        datum_uplate=prijava.datum_uplate,
+        nacin_placanja=prijava.nacin_placanja
+    )
+
+    faktura.status_fakture = "Plaćena"
+    prijava.status = "Potvrđena"
+
+    db.session.add(nova_uplata)
+    db.session.commit()
+
+    flash("Uplata je potvrđena i evidentirana.")
+    return redirect(url_for("uplate"))
+
+
+@app.route(
+    "/odbij-prijavu-uplate/<string:sifra_prijave_uplate>",
+    methods=["POST"]
+)
+@zaposleni_required
+def odbij_prijavu_uplate(sifra_prijave_uplate):
+    prijava = db.session.get(PrijavaUplate, sifra_prijave_uplate)
+
+    if prijava is None or prijava.status != "Na čekanju":
+        flash("Prijava nije pronađena ili je već obrađena.")
+        return redirect(url_for("uplate"))
+
+    prijava.status = "Odbijena"
+    db.session.commit()
+
+    flash("Prijava uplate je odbijena.")
+    return redirect(url_for("uplate"))
 
 with app.app_context():
     db.create_all()
@@ -83,8 +179,22 @@ def finansijsko_cuvanje(poruka, ruta):
 
 @app.route("/")
 def pocetna():
+    if session.get("uloga") == "roditelj":
+        return redirect(url_for("moj_portal"))
+
+    if session.get("uloga") == "zaposleni":
+        return redirect(url_for("administracija"))
+
     return render_template("index.html")
 
+
+@app.route("/administracija")
+def administracija():
+    if session.get("uloga") != "zaposleni":
+        flash("Morate se prijaviti kao zaposleni.")
+        return redirect(url_for("ulaz_zaposlenog"))
+
+    return render_template("administracija.html")
 
 @app.route("/test-baza")
 def test_baza():
@@ -92,7 +202,8 @@ def test_baza():
     return "Uspešno smo povezali aplikaciju sa bazom vrtic!"
 
 
-@app.route("/roditelji", methods=["GET"])
+@app.route("/roditelji", methods=["GET", "POST"])
+@zaposleni_required
 def roditelji():
     svi_roditelji = Roditelj.query.all()
 
@@ -209,8 +320,9 @@ def zaposleni():
             prezime = request.form["prezime"].strip()
             jmbg = request.form["jmbg"].strip()
             telefon = request.form.get("telefon", "").strip()
-            email = request.form.get("email", "").strip()
+            email = request.form.get("email", "").strip().lower()
             radno_mesto = request.form["radno_mesto"].strip()
+            lozinka = request.form.get("lozinka", "").strip()
 
             if not ime or not prezime or not radno_mesto:
                 flash("Ime, prezime i radno mesto su obavezni.")
@@ -220,23 +332,49 @@ def zaposleni():
                 flash("JMBG mora sadržati tačno 13 cifara.")
                 return redirect(url_for("zaposleni"))
 
+            if not email or not lozinka:
+                flash("E-mail i lozinka za nalog zaposlenog su obavezni.")
+                return redirect(url_for("zaposleni"))
+
+            if len(lozinka) < 8:
+                flash("Lozinka mora imati najmanje 8 karaktera.")
+                return redirect(url_for("zaposleni"))
+
+            if Korisnik.query.filter_by(email=email).first():
+                flash("Korisnik sa ovim e-mailom već postoji.")
+                return redirect(url_for("zaposleni"))
+
             novi_zaposleni = Zaposleni(
                 ime=ime,
                 prezime=prezime,
                 jmbg=jmbg,
                 telefon=telefon or None,
-                email=email or None,
+                email=email,
                 radno_mesto=radno_mesto
             )
 
             db.session.add(novi_zaposleni)
+            db.session.flush()
+
+            novi_nalog = Korisnik(
+                email=email,
+                lozinka_hash=generate_password_hash(lozinka),
+                uloga="zaposleni",
+                sifra_zaposlenog=novi_zaposleni.sifra_zaposlenog
+            )
+
+            db.session.add(novi_nalog)
             db.session.commit()
 
-            flash("Zaposleni je uspešno dodat.")
+            flash("Zaposleni i njegov korisnički nalog su uspešno kreirani.")
 
         except IntegrityError:
             db.session.rollback()
-            flash("Zaposleni sa unetim JMBG-om već postoji.")
+            flash("Zaposleni ili korisnik sa unetim podacima već postoji.")
+
+        except Exception:
+            db.session.rollback()
+            flash("Došlo je do greške prilikom kreiranja zaposlenog.")
 
         return redirect(url_for("zaposleni"))
 
@@ -253,9 +391,9 @@ def zaposleni():
 
 @app.route("/ukloni-zaposlenog", methods=["POST"])
 def ukloni_zaposlenog():
-    try:
-        sifra = request.form["sifra_zaposlenog"]
-    except (ValueError, KeyError):
+    sifra = request.form.get("sifra_zaposlenog")
+
+    if not sifra:
         flash("Neispravna šifra zaposlenog.")
         return redirect(url_for("zaposleni"))
 
@@ -277,15 +415,23 @@ def ukloni_zaposlenog():
         return redirect(url_for("zaposleni"))
 
     try:
+        nalog = Korisnik.query.filter_by(
+            sifra_zaposlenog=sifra
+        ).first()
+
+        if nalog:
+            db.session.delete(nalog)
+
         db.session.delete(zaposleni_objekat)
         db.session.commit()
-        flash("Zaposleni je uspešno uklonjen.")
+
+        flash("Zaposleni i njegov korisnički nalog su uklonjeni.")
+
     except IntegrityError:
         db.session.rollback()
         flash("Zaposleni nije uklonjen zbog povezanih podataka.")
 
     return redirect(url_for("zaposleni"))
-
 
 @app.route("/odluke", methods=["GET", "POST"])
 def odluke():
@@ -500,8 +646,6 @@ def ugovori():
     )
 
 
-# FINANSIJE - FAKTURE
-
 @app.route("/fakture", methods=["GET", "POST"])
 def fakture():
     if request.method == "POST":
@@ -682,60 +826,36 @@ def izmeni_fakturu(sifra_fakture):
     )
 
 
-# FINANSIJE - UPLATE
+
 
 @app.route("/uplate", methods=["GET", "POST"])
 def uplate():
     if request.method == "POST":
-        try:
-            sifra_fakture = request.form["sifra_fakture"]
-        except (ValueError, KeyError, TypeError):
-            return finansijska_greska(
-                "Šifra fakture nije ispravna.", "uplate"
-            )
+        sifra_fakture = request.form.get("sifra_fakture")
 
         datum_uplate = procitaj_datum(
             request.form.get("datum_uplate")
         )
-
         nacin_placanja = request.form.get("nacin_placanja", "")
 
         if datum_uplate is None:
-            return finansijska_greska(
-                "Datum uplate nije ispravan.", "uplate"
-            )
+            return finansijska_greska("Datum uplate nije ispravan.", "uplate")
 
-        dozvoljeni_nacini = [
-            "Gotovina",
-            "Uplata na račun",
-            "Kartica"
-        ]
+        dozvoljeni_nacini = ["Gotovina", "Uplata na račun", "Kartica"]
 
         if nacin_placanja not in dozvoljeni_nacini:
-            return finansijska_greska(
-                "Izabrani način plaćanja nije ispravan.", "uplate"
-            )
+            return finansijska_greska("Način plaćanja nije ispravan.", "uplate")
 
         faktura = db.session.get(Faktura, sifra_fakture)
 
         if not faktura:
-            return finansijska_greska(
-                "Izabrana faktura ne postoji.", "uplate"
-            )
+            return finansijska_greska("Faktura ne postoji.", "uplate")
 
         if faktura.status_fakture not in ["Neplaćena", "Neplacena"]:
-            return finansijska_greska(
-                "Uplata se može evidentirati samo za neplaćenu fakturu.",
-                "uplate"
-            )
+            return finansijska_greska("Faktura nije neplaćena.", "uplate")
 
-        if Uplata.query.filter_by(
-            sifra_fakture=sifra_fakture
-        ).first():
-            return finansijska_greska(
-                "Za ovu fakturu već postoji evidentirana uplata.",
-                "uplate"
-            )
+        if Uplata.query.filter_by(sifra_fakture=sifra_fakture).first():
+            return finansijska_greska("Uplata već postoji.", "uplate")
 
         nova_uplata = Uplata(
             sifra_fakture=sifra_fakture,
@@ -758,34 +878,20 @@ def uplate():
 
     datum_od = request.args.get("datum_od", "")
     datum_do = request.args.get("datum_do", "")
-    nacin_placanja_filter = request.args.get(
-        "nacin_placanja", ""
-    )
+    nacin_placanja_filter = request.args.get("nacin_placanja", "")
     sifra_fakture = request.args.get("sifra_fakture", "")
 
     if datum_od:
-        datum_od_obj = procitaj_datum(datum_od)
-
-        if datum_od_obj is None:
-            return finansijska_greska(
-                "Početni datum filtera nije ispravan.", "uplate"
-            )
-
-        upit = upit.filter(
-            Uplata.datum_uplate >= datum_od_obj
-        )
+        datum = procitaj_datum(datum_od)
+        if datum is None:
+            return finansijska_greska("Neispravan početni datum.", "uplate")
+        upit = upit.filter(Uplata.datum_uplate >= datum)
 
     if datum_do:
-        datum_do_obj = procitaj_datum(datum_do)
-
-        if datum_do_obj is None:
-            return finansijska_greska(
-                "Krajnji datum filtera nije ispravan.", "uplate"
-            )
-
-        upit = upit.filter(
-            Uplata.datum_uplate <= datum_do_obj
-        )
+        datum = procitaj_datum(datum_do)
+        if datum is None:
+            return finansijska_greska("Neispravan krajnji datum.", "uplate")
+        upit = upit.filter(Uplata.datum_uplate <= datum)
 
     if nacin_placanja_filter:
         upit = upit.filter(
@@ -805,15 +911,28 @@ def uplate():
         Faktura.status_fakture.in_(["Neplaćena", "Neplacena"])
     ).all()
 
+    prijave_uplata = (
+        db.session.query(PrijavaUplate, Faktura)
+        .join(
+            Faktura,
+            PrijavaUplate.sifra_fakture == Faktura.sifra_fakture
+        )
+        .filter(PrijavaUplate.status == "Na čekanju")
+        .order_by(PrijavaUplate.datum_uplate.desc())
+        .all()
+    )
+
     return render_template(
         "uplate.html",
         fakture=neplacene_fakture,
         uplate=sve_uplate,
+        prijave_uplata=prijave_uplata,
         datum_od=datum_od,
         datum_do=datum_do,
         nacin_placanja_filter=nacin_placanja_filter,
         sifra_fakture=sifra_fakture
     )
+
 
 
 @app.route("/izmeni-uplatu/<string:sifra_uplate>", methods=["POST"])
@@ -862,7 +981,7 @@ def izmeni_uplatu(sifra_uplate):
     )
 
 
-# FINANSIJE - REFUNDACIJE
+
 
 @app.route("/refundacije", methods=["GET", "POST"])
 def refundacije():
@@ -1427,6 +1546,542 @@ def finansijski_izvestaji():
         ukupno_naplaceno=ukupno_naplaceno,
         ukupno_refundirano=ukupno_refundirano,
         ukupno_neto=ukupno_neto
+    )
+
+
+def roditelj_prijavljen():
+    return (
+        "korisnik_id" in session
+        and session.get("uloga") == "roditelj"
+    )
+
+
+def roditelj_required(f):
+    @wraps(f)
+    def dekorisana(*args, **kwargs):
+        if not roditelj_prijavljen():
+            flash("Prijavite se kao roditelj.")
+            return redirect(url_for("ulaz_roditelja"))
+        return f(*args, **kwargs)
+    return dekorisana
+
+
+
+
+@app.route("/registracija-roditelja", methods=["GET", "POST"])
+def registracija_roditelja():
+    if request.method == "POST":
+        ime = request.form.get("ime", "").strip()
+        prezime = request.form.get("prezime", "").strip()
+        jmbg = request.form.get("jmbg", "").strip()
+        telefon = request.form.get("telefon", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        adresa = request.form.get("adresa", "").strip()
+        lozinka = request.form.get("lozinka", "")
+        potvrda = request.form.get("potvrda_lozinke", "")
+
+        if not all([ime, prezime, jmbg, email, lozinka]):
+            flash("Popunite sva obavezna polja.")
+            return redirect(url_for("registracija_roditelja"))
+
+        if len(jmbg) != 13 or not jmbg.isdigit():
+            flash("JMBG mora sadržati tačno 13 cifara.")
+            return redirect(url_for("registracija_roditelja"))
+
+        if len(lozinka) < 8:
+            flash("Lozinka mora imati najmanje 8 karaktera.")
+            return redirect(url_for("registracija_roditelja"))
+
+        if lozinka != potvrda:
+            flash("Lozinke se ne podudaraju.")
+            return redirect(url_for("registracija_roditelja"))
+
+        if Roditelj.query.filter_by(jmbg=jmbg).first():
+            flash("Roditelj sa ovim JMBG-om već postoji.")
+            return redirect(url_for("registracija_roditelja"))
+
+        if Korisnik.query.filter_by(email=email).first():
+            flash("Ova e-mail adresa već ima nalog.")
+            return redirect(url_for("registracija_roditelja"))
+
+        roditelj = Roditelj(
+            ime=ime,
+            prezime=prezime,
+            jmbg=jmbg,
+            telefon=telefon or None,
+            email=email,
+            adresa=adresa or None
+        )
+
+        try:
+            db.session.add(roditelj)
+            db.session.flush()
+
+            korisnik = Korisnik(
+                email=email,
+                lozinka_hash=generate_password_hash(lozinka),
+                uloga="roditelj",
+                sifra_roditelja=roditelj.sifra_roditelja
+            )
+
+            db.session.add(korisnik)
+            db.session.commit()
+
+            flash("Registracija je uspešna. Sada se prijavite.")
+            return redirect(url_for("ulaz_roditelja"))
+
+        except IntegrityError:
+            db.session.rollback()
+            flash("Registracija nije uspela. Proverite podatke.")
+            return redirect(url_for("registracija_roditelja"))
+
+    return render_template("registracija_roditelja.html")
+
+
+@app.route("/ulaz-roditelja", methods=["GET", "POST"])
+def ulaz_roditelja():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        lozinka = request.form.get("lozinka", "")
+
+        korisnik = Korisnik.query.filter_by(email=email).first()
+
+        if korisnik and check_password_hash(
+            korisnik.lozinka_hash, lozinka
+        ):
+            if korisnik.uloga != "roditelj":
+                flash("Ova prijava je namenjena roditeljima.")
+                return redirect(url_for("ulaz_roditelja"))
+
+            session.clear()
+            session["korisnik_id"] = korisnik.sifra_korisnika
+            session["uloga"] = korisnik.uloga
+
+            return redirect(url_for("moj_portal"))
+
+        flash("Pogrešna e-mail adresa ili lozinka.")
+
+    return render_template("ulaz_roditelja.html")
+
+
+@app.route("/odjava")
+def odjava():
+    session.clear()
+    return redirect("/")
+
+@app.route("/ulaz-zaposlenog", methods=["GET", "POST"])
+def ulaz_zaposlenog():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        lozinka = request.form.get("lozinka", "")
+
+        korisnik = Korisnik.query.filter_by(email=email).first()
+
+        if korisnik and check_password_hash(
+            korisnik.lozinka_hash, lozinka
+        ):
+            if korisnik.uloga != "zaposleni":
+                flash("Ova prijava je namenjena zaposlenima.")
+                return redirect(url_for("ulaz_zaposlenog"))
+
+            session.clear()
+            session["korisnik_id"] = korisnik.sifra_korisnika
+            session["uloga"] = korisnik.uloga
+
+            return redirect(url_for("administracija"))
+
+        flash("Pogrešna e-mail adresa ili lozinka.")
+
+    return render_template("ulaz_zaposlenog.html")
+
+@app.route("/promena-lozinke", methods=["GET", "POST"])
+def promena_lozinke():
+    if session.get("uloga") != "zaposleni":
+        flash("Morate biti prijavljeni kao zaposleni.")
+        return redirect(url_for("ulaz_zaposlenog"))
+
+    korisnik = db.session.get(
+        Korisnik, session.get("korisnik_id")
+    )
+
+    if korisnik is None or korisnik.uloga != "zaposleni":
+        session.clear()
+        flash("Korisnički nalog nije pronađen.")
+        return redirect(url_for("ulaz_zaposlenog"))
+
+    if request.method == "POST":
+        stara_lozinka = request.form.get("stara_lozinka", "")
+        nova_lozinka = request.form.get("nova_lozinka", "")
+        potvrda = request.form.get("potvrda_lozinke", "")
+
+        if not check_password_hash(
+            korisnik.lozinka_hash, stara_lozinka
+        ):
+            flash("Stara lozinka nije ispravna.")
+            return redirect(url_for("promena_lozinke"))
+
+        if len(nova_lozinka) < 8:
+            flash("Nova lozinka mora imati najmanje 8 karaktera.")
+            return redirect(url_for("promena_lozinke"))
+
+        if nova_lozinka != potvrda:
+            flash("Nove lozinke se ne podudaraju.")
+            return redirect(url_for("promena_lozinke"))
+
+        if nova_lozinka == stara_lozinka:
+            flash("Nova lozinka mora biti drugačija od stare.")
+            return redirect(url_for("promena_lozinke"))
+
+        korisnik.lozinka_hash = generate_password_hash(nova_lozinka)
+        db.session.commit()
+
+        flash("Lozinka je uspešno promenjena.")
+        return redirect(url_for("administracija"))
+
+    return render_template("promena_lozinke.html")
+
+
+
+@app.route("/moje-finansije")
+@roditelj_required
+def finansije_roditelja():
+    korisnik = db.session.get(
+        Korisnik, session.get("korisnik_id")
+    )
+
+    if korisnik is None or korisnik.sifra_roditelja is None:
+        flash("Podaci o roditelju nisu pronađeni.")
+        return redirect(url_for("odjava"))
+
+    sifra_roditelja = korisnik.sifra_roditelja
+
+    osnovni_upit = (
+        db.session.query(Faktura, Dete)
+        .join(Ugovor, Faktura.sifra_ugovora == Ugovor.sifra_ugovora)
+        .join(OdlukaOUpisu, Ugovor.sifra_odluke == OdlukaOUpisu.sifra_odluke)
+        .join(PrijavaZaUpis, OdlukaOUpisu.sifra_prijave == PrijavaZaUpis.sifra_prijave)
+        .join(Dete, PrijavaZaUpis.sifra_deteta == Dete.sifra_deteta)
+        .filter(PrijavaZaUpis.sifra_roditelja == sifra_roditelja)
+    )
+
+    fakture = osnovni_upit.all()
+
+    sifre_faktura = [
+        faktura.sifra_fakture for faktura, dete in fakture
+    ]
+
+    uplate = []
+    refundacije = []
+    prijave_uplata = []
+
+    if sifre_faktura:
+        uplate = (
+            db.session.query(Uplata, Faktura)
+            .join(Faktura, Uplata.sifra_fakture == Faktura.sifra_fakture)
+            .filter(Faktura.sifra_fakture.in_(sifre_faktura))
+            .all()
+        )
+
+        prijave_uplata = (
+            PrijavaUplate.query
+            .filter(PrijavaUplate.sifra_fakture.in_(sifre_faktura))
+            .order_by(PrijavaUplate.datum_uplate.desc())
+            .all()
+        )
+
+        sifre_uplata = [
+            uplata.sifra_uplate for uplata, faktura in uplate
+        ]
+
+        if sifre_uplata:
+            refundacije = (
+                db.session.query(Refundacija, Uplata, Faktura)
+                .join(Uplata, Refundacija.sifra_uplate == Uplata.sifra_uplate)
+                .join(Faktura, Uplata.sifra_fakture == Faktura.sifra_fakture)
+                .filter(Uplata.sifra_uplate.in_(sifre_uplata))
+                .all()
+            )
+
+    return render_template(
+        "moje_finansije.html",
+        fakture=fakture,
+        uplate=uplate,
+        refundacije=refundacije,
+        prijave_uplata=prijave_uplata
+    )
+
+
+@app.route("/prijavi-uplatu/<string:sifra_fakture>", methods=["POST"])
+@roditelj_required
+def prijavi_uplatu_roditelja(sifra_fakture):
+    korisnik = db.session.get(
+        Korisnik, session.get("korisnik_id")
+    )
+
+    if korisnik is None or korisnik.sifra_roditelja is None:
+        flash("Podaci o roditelju nisu pronađeni.")
+        return redirect(url_for("odjava"))
+
+    sifra_roditelja = korisnik.sifra_roditelja
+
+    faktura = (
+        db.session.query(Faktura)
+        .join(Ugovor, Faktura.sifra_ugovora == Ugovor.sifra_ugovora)
+        .join(OdlukaOUpisu, Ugovor.sifra_odluke == OdlukaOUpisu.sifra_odluke)
+        .join(PrijavaZaUpis, OdlukaOUpisu.sifra_prijave == PrijavaZaUpis.sifra_prijave)
+        .filter(
+            Faktura.sifra_fakture == sifra_fakture,
+            PrijavaZaUpis.sifra_roditelja == sifra_roditelja
+        )
+        .first()
+    )
+
+    if faktura is None:
+        flash("Faktura nije pronađena.")
+        return redirect(url_for("finansije_roditelja"))
+
+    if faktura.status_fakture not in ["Neplaćena", "Neplacena"]:
+        flash("Ova faktura nije neplaćena.")
+        return redirect(url_for("finansije_roditelja"))
+
+    if Uplata.query.filter_by(sifra_fakture=sifra_fakture).first():
+        flash("Uplata za ovu fakturu već postoji.")
+        return redirect(url_for("finansije_roditelja"))
+
+    postojeca_prijava = PrijavaUplate.query.filter_by(
+        sifra_fakture=sifra_fakture,
+        status="Na čekanju"
+    ).first()
+
+    if postojeca_prijava:
+        flash("Prijava uplate već čeka potvrdu.")
+        return redirect(url_for("finansije_roditelja"))
+
+    datum_uplate = procitaj_datum(
+        request.form.get("datum_uplate")
+    )
+    nacin_placanja = request.form.get("nacin_placanja", "")
+
+    if datum_uplate is None:
+        flash("Datum uplate nije ispravan.")
+        return redirect(url_for("finansije_roditelja"))
+
+    if nacin_placanja not in ["Gotovina", "Uplata na račun", "Kartica"]:
+        flash("Izaberite ispravan način plaćanja.")
+        return redirect(url_for("finansije_roditelja"))
+
+    nova_prijava = PrijavaUplate(
+        sifra_fakture=sifra_fakture,
+        datum_uplate=datum_uplate,
+        nacin_placanja=nacin_placanja,
+        status="Na čekanju"
+    )
+
+    db.session.add(nova_prijava)
+    db.session.commit()
+
+    flash("Prijava uplate je poslata i čeka potvrdu vrtića.")
+    return redirect(url_for("finansije_roditelja"))
+
+
+@app.route("/prijavi-dete", methods=["GET", "POST"])
+@roditelj_required
+def prijava_deteta_roditelja():
+    korisnik = db.session.get(
+        Korisnik, session.get("korisnik_id")
+    )
+
+    if korisnik is None or korisnik.sifra_roditelja is None:
+        flash("Nalog roditelja nije pronađen.")
+        return redirect(url_for("odjava"))
+
+    roditelj = db.session.get(
+        Roditelj, korisnik.sifra_roditelja
+    )
+
+    if roditelj is None:
+        flash("Podaci o roditelju nisu pronađeni.")
+        return redirect(url_for("odjava"))
+
+    grupe = Kapacitet.query.order_by(
+        Kapacitet.naziv_grupe
+    ).all()
+
+    if request.method == "POST":
+        try:
+            ime = request.form.get("ime", "").strip()
+            prezime = request.form.get("prezime", "").strip()
+            jmbg = request.form.get("jmbg", "").strip()
+
+            datum_rodjenja = datetime.strptime(
+                request.form.get("datum_rodjenja", ""),
+                "%Y-%m-%d"
+            ).date()
+
+            pol = request.form.get("pol", "")
+            adresa = request.form.get("adresa", "").strip()
+            napomena = request.form.get("napomena", "").strip()
+            sifra_kapaciteta = request.form.get("sifra_kapaciteta")
+
+            if not all([ime, prezime, jmbg, sifra_kapaciteta]):
+                flash("Popunite sva obavezna polja.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            if len(jmbg) != 13 or not jmbg.isdigit():
+                flash("JMBG deteta mora imati 13 cifara.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            if datum_rodjenja > datetime.now().date():
+                flash("Datum rođenja ne može biti u budućnosti.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            grupa = db.session.get(Kapacitet, sifra_kapaciteta)
+
+            if grupa is None:
+                flash("Izabrana grupa ne postoji.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            dete = Dete.query.filter_by(jmbg=jmbg).first()
+
+            if dete is None:
+                dete = Dete(
+                    ime=ime,
+                    prezime=prezime,
+                    jmbg=jmbg,
+                    datum_rodjenja=datum_rodjenja,
+                    pol=pol,
+                    adresa=adresa
+                )
+                db.session.add(dete)
+                db.session.flush()
+            else:
+                if (
+                    dete.ime.lower() != ime.lower()
+                    or dete.prezime.lower() != prezime.lower()
+                    or dete.datum_rodjenja != datum_rodjenja
+                ):
+                    flash("Podaci se ne podudaraju sa postojećim detetom.")
+                    return redirect(url_for("prijava_deteta_roditelja"))
+
+            veza = db.session.get(
+                RoditeljDete,
+                (roditelj.sifra_roditelja, dete.sifra_deteta)
+            )
+
+            if veza is None:
+                db.session.add(
+                    RoditeljDete(
+                        sifra_roditelja=roditelj.sifra_roditelja,
+                        sifra_deteta=dete.sifra_deteta
+                    )
+                )
+
+            postojeca_prijava = PrijavaZaUpis.query.filter_by(
+                sifra_roditelja=roditelj.sifra_roditelja,
+                sifra_deteta=dete.sifra_deteta,
+                status_prijave="Na čekanju"
+            ).first()
+
+            if postojeca_prijava:
+                flash("Za ovo dete već postoji prijava na čekanju.")
+                return redirect(url_for("moj_portal"))
+
+            broj_prijava = (
+                db.session.query(
+                    PrijavaZaUpis.sifra_zaposlenog,
+                    func.count(PrijavaZaUpis.sifra_prijave).label("broj")
+                )
+                .group_by(PrijavaZaUpis.sifra_zaposlenog)
+                .subquery()
+            )
+
+            zaposleni = (
+                Zaposleni.query
+                .outerjoin(
+                    broj_prijava,
+                    Zaposleni.sifra_zaposlenog ==
+                    broj_prijava.c.sifra_zaposlenog
+                )
+                .order_by(
+                    func.coalesce(broj_prijava.c.broj, 0),
+                    Zaposleni.ime
+                )
+                .first()
+            )
+
+            if zaposleni is None:
+                db.session.rollback()
+                flash("Trenutno nema zaposlenih koji mogu obraditi prijavu.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            nova_prijava = PrijavaZaUpis(
+                sifra_roditelja=roditelj.sifra_roditelja,
+                sifra_deteta=dete.sifra_deteta,
+                datum_prijave=datetime.now().date(),
+                status_prijave="Na čekanju",
+                napomena=napomena,
+                sifra_kapaciteta=grupa.sifra_kapaciteta,
+                sifra_zaposlenog=zaposleni.sifra_zaposlenog
+            )
+
+            db.session.add(nova_prijava)
+            db.session.commit()
+
+            flash("Prijava deteta je uspešno poslata.")
+            return redirect(url_for("moj_portal"))
+
+        except ValueError:
+            db.session.rollback()
+            flash("Proverite uneti datum rođenja.")
+
+        except IntegrityError:
+            db.session.rollback()
+            flash("Prijava nije sačuvana. Proverite podatke.")
+
+        except Exception:
+            db.session.rollback()
+            flash("Došlo je do greške prilikom slanja prijave.")
+
+        return redirect(url_for("prijava_deteta_roditelja"))
+
+    return render_template(
+        "prijava_deteta_roditelja.html",
+        grupe=grupe
+    )
+
+
+@app.route("/moj-portal")
+@roditelj_required
+def moj_portal():
+    korisnik = db.session.get(
+        Korisnik, session["korisnik_id"]
+    )
+
+    if korisnik is None or korisnik.sifra_roditelja is None:
+        session.clear()
+        flash("Nalog roditelja nije ispravno povezan.")
+        return redirect(url_for("ulaz_roditelja"))
+
+    roditelj = db.session.get(
+        Roditelj, korisnik.sifra_roditelja
+    )
+
+    if roditelj is None:
+        session.clear()
+        flash("Podaci o roditelju nisu pronađeni.")
+        return redirect(url_for("ulaz_roditelja"))
+
+    deca = Dete.query.join(
+        RoditeljDete,
+        Dete.sifra_deteta == RoditeljDete.sifra_deteta
+    ).filter(
+        RoditeljDete.sifra_roditelja == roditelj.sifra_roditelja
+    ).all()
+
+    return render_template(
+        "moj_portal.html",
+        roditelj=roditelj,
+        deca=deca
     )
 
 

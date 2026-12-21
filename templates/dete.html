@@ -1,4 +1,4 @@
-
+```html
 {% extends "base.html" %}
 
 {% block content %}
@@ -17,7 +17,7 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra deteta</th>
+                <th>Redni broj</th>
                 <th>Ime</th>
                 <th>Prezime</th>
                 <th>JMBG</th>
@@ -30,11 +30,11 @@
         <tbody>
             {% for dete in deca %}
             <tr>
-                <td>{{ dete.sifra_deteta }}</td>
+                <td>{{ loop.index }}</td>
                 <td>{{ dete.ime }}</td>
                 <td>{{ dete.prezime }}</td>
                 <td>{{ dete.jmbg }}</td>
-                <td>{{ dete.datum_rodjenja }}</td>
+                <td>{{ dete.datum_rodjenja.strftime('%d.%m.%Y') }}</td>
                 <td>{{ dete.pol or "-" }}</td>
                 <td>{{ dete.adresa or "-" }}</td>
             </tr>
@@ -48,3 +48,4 @@
 </section>
 
 {% endblock %}
+```

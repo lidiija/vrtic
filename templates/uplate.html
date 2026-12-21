@@ -24,7 +24,7 @@
         <select id="sifra_fakture_unos" name="sifra_fakture" required>
             {% for faktura in fakture %}
             <option value="{{ faktura.sifra_fakture }}">
-                Faktura broj {{ faktura.sifra_fakture }} - {{ faktura.iznos }} RSD
+                Faktura {{ loop.index }} - {{ faktura.iznos }} RSD
             </option>
             {% endfor %}
         </select>
@@ -59,11 +59,11 @@
 
         <label for="sifra_fakture_filter">Šifra fakture:</label>
         <input
-    type="text"
-    id="sifra_fakture_filter"
-    name="sifra_fakture"
-    value="{{ sifra_fakture }}"
->
+            type="text"
+            id="sifra_fakture_filter"
+            name="sifra_fakture"
+            value="{{ sifra_fakture }}"
+        >
 
         <label for="nacin_placanja_filter">Način plaćanja:</label>
         <select id="nacin_placanja_filter" name="nacin_placanja">
@@ -115,8 +115,8 @@
         <table>
             <thead>
                 <tr>
-                    <th>Šifra uplate</th>
-                    <th>Šifra fakture</th>
+                    <th>Redni broj uplate</th>
+                    <th>Faktura broj</th>
                     <th>Iznos (RSD)</th>
                     <th>Datum uplate</th>
                     <th>Način plaćanja</th>
@@ -127,10 +127,10 @@
             <tbody>
                 {% for uplata, faktura in uplate %}
                 <tr>
-                    <td>{{ uplata.sifra_uplate }}</td>
-                    <td>{{ faktura.sifra_fakture }}</td>
-                    <td>{{ faktura.iznos }}</td>
-                    <td>{{ uplata.datum_uplate }}</td>
+                    <td>{{ loop.index }}</td>
+                    <td>Faktura {{ loop.index }}</td>
+                    <td>{{ faktura.iznos }} </td>
+                    <td>{{ uplata.datum_uplate.strftime('%d.%m.%Y') }}</td>
                     <td>{{ uplata.nacin_placanja }}</td>
 
                     <td>
@@ -142,24 +142,24 @@
                                 action="{{ url_for('izmeni_uplatu', sifra_uplate=uplata.sifra_uplate) }}"
                             >
 
-                                <label for="datum_uplate_{{ uplata.sifra_uplate }}">
+                                <label for="datum_uplate_{{ loop.index }}">
                                     Datum uplate:
                                 </label>
 
                                 <input
                                     type="date"
-                                    id="datum_uplate_{{ uplata.sifra_uplate }}"
+                                    id="datum_uplate_{{ loop.index }}"
                                     name="datum_uplate"
                                     value="{{ uplata.datum_uplate }}"
                                     required
                                 >
 
-                                <label for="nacin_placanja_{{ uplata.sifra_uplate }}">
+                                <label for="nacin_placanja_{{ loop.index }}">
                                     Način plaćanja:
                                 </label>
 
                                 <select
-                                    id="nacin_placanja_{{ uplata.sifra_uplate }}"
+                                    id="nacin_placanja_{{ loop.index }}"
                                     name="nacin_placanja"
                                     required
                                 >
@@ -196,3 +196,4 @@
 </section>
 
 {% endblock %}
+```

@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Registracija roditelja</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+    <h1>Registracija roditelja</h1>
+
+    {% with poruke = get_flashed_messages() %}
+        {% for poruka in poruke %}
+            <p class="flash-message">{{ poruka }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Ime *</label>
+        <input type="text" name="ime" required>
+
+        <label>Prezime *</label>
+        <input type="text" name="prezime" required>
+
+        <label>JMBG *</label>
+        <input type="text" name="jmbg" maxlength="13" minlength="13" required>
+
+        <label>Telefon</label>
+        <input type="text" name="telefon">
+
+        <label>E-mail *</label>
+        <input type="email" name="email" required>
+
+        <label>Adresa</label>
+        <input type="text" name="adresa">
+
+        <label>Lozinka *</label>
+        <input type="password" name="lozinka" minlength="8" required>
+
+        <label>Potvrda lozinke *</label>
+        <input type="password" name="potvrda_lozinke" minlength="8" required>
+
+        <button type="submit">Registruj se</button>
+    </form>
+
+<p>Već imate nalog?
+    <a href="{{ url_for('ulaz_roditelja') }}">Prijavite se</a>
+</p>
+    </p>
+</body>
+</html>
