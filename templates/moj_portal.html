@@ -1,4 +1,4 @@
-
+ 
 {% extends "base.html" %}
 
 {% block content %}
@@ -8,111 +8,73 @@
     <section class="welcome portal-kartica">
         <h3>Upis deteta</h3>
         <p>Želite da prijavite dete za upis u naš vrtić?</p>
-
-        <a href="{{ url_for('prijava_deteta_roditelja') }}">
-            Prijavi dete za upis
-        </a>
+        <a href="{{ url_for('prijava_deteta_roditelja') }}">Prijavi dete za upis</a>
     </section>
 
     <section class="welcome portal-kartica">
         <h3>Finansije</h3>
         <p>Pregled vaših faktura, uplata i refundacija.</p>
+        <a href="{{ url_for('finansije_roditelja') }}">Moje finansije</a>
+    </section>
 
-        <a href="{{ url_for('finansije_roditelja') }}">
-            Moje finansije
-        </a>
+    <section class="welcome portal-kartica">
+        <h3>Prisustvo dece</h3>
+        <p>Pregled prisustva i odsustva vaše dece u vrtiću.</p>
+        <a href="{{ url_for('prisustvo_roditelja') }}">Pregled prisustva</a>
+    </section>
+
+    <section class="welcome portal-kartica">
+        <h3>Najava odsustva</h3>
+        <p>Najavite odsustvo deteta i pregledajte svoje najave.</p>
+        <a href="{{ url_for('najava_odsustva_roditelja') }}">Najavi odsustvo</a>
     </section>
 
     <section class="modules portal-odluke">
         <h3>Obaveštenja o odlukama o upisu</h3>
 
         {% if deca %}
-
             {% for dete in deca %}
-
                 <h4>{{ dete.ime }} {{ dete.prezime }}</h4>
 
                 {% set odluke = odluke_po_detetu.get(dete.sifra_deteta, []) %}
 
                 {% if odluke %}
-
                     {% for odluka in odluke %}
-
                         <div class="welcome">
-
                             {% if odluka.status_odluke == "Odobrena" %}
-
                                 <h4>Prijava je odobrena</h4>
-
-                                <p>
-                                    <strong>Status:</strong>
-                                    {{ odluka.status_odluke }}
-                                </p>
-
-                                <p>
-                                    Obaveštavamo vas da je prijava za upis
-                                    vašeg deteta odobrena.
-                                </p>
-
+                                <p><strong>Status:</strong> {{ odluka.status_odluke }}</p>
+                                <p>Obaveštavamo vas da je prijava za upis vašeg deteta odobrena.</p>
                             {% elif odluka.status_odluke == "Odbijena" %}
-
                                 <h4>Prijava nije odobrena</h4>
-
-                                <p>
-                                    <strong>Status:</strong>
-                                    {{ odluka.status_odluke }}
-                                </p>
-
-                                <p>
-                                    <strong>Razlog odbijanja:</strong>
-                                    {{ odluka.razlog_odbijanja or "Razlog nije naveden." }}
-                                </p>
-
-                                <p>
-                                    <strong>Obrazloženje komisije:</strong>
-                                    {{ odluka.obrazlozenje or "Obrazloženje nije navedeno." }}
-                                </p>
-
+                                <p><strong>Status:</strong> {{ odluka.status_odluke }}</p>
+                                <p><strong>Razlog odbijanja:</strong> {{ odluka.razlog_odbijanja or "Razlog nije naveden." }}</p>
+                                <p><strong>Obrazloženje komisije:</strong> {{ odluka.obrazlozenje or "Obrazloženje nije navedeno." }}</p>
                             {% endif %}
 
-                            <p>
-                                <strong>Datum odluke:</strong>
-                                {{ odluka.datum_odluke.strftime('%d.%m.%Y') }}
-                            </p>
-
+                            <p><strong>Datum odluke:</strong> {{ odluka.datum_odluke.strftime('%d.%m.%Y') if odluka.datum_odluke else "-" }}</p>
                         </div>
-
                     {% endfor %}
-
                 {% else %}
-
-                    <p>
-                        Prijava za upis je evidentirana.
-                        Odluka još nije doneta.
-                    </p>
-
+                    <p>Prijava za upis je evidentirana. Odluka još nije doneta.</p>
                 {% endif %}
-
             {% endfor %}
-
         {% else %}
-
             <p>Nemate evidentiranu decu.</p>
-
         {% endif %}
+    </section>
+
+    <section class="modules portal-ugovori">
+        <h3>Moji ugovori</h3>
+        <p>Pregled ugovora o upisu vaše dece u vrtić.</p>
+        <a href="{{ url_for('moji_ugovori') }}">Pregledaj ugovore</a>
     </section>
 
     <section class="modules portal-podaci">
         <h3>Moji podaci</h3>
-
-        <p><strong>Ime i prezime:</strong>
-            {{ roditelj.ime }} {{ roditelj.prezime }}
-        </p>
-
+        <p><strong>Ime i prezime:</strong> {{ roditelj.ime }} {{ roditelj.prezime }}</p>
         <p><strong>E-mail:</strong> {{ roditelj.email or "-" }}</p>
-
         <p><strong>Telefon:</strong> {{ roditelj.telefon or "-" }}</p>
-
         <p><strong>Adresa:</strong> {{ roditelj.adresa or "-" }}</p>
     </section>
 
@@ -127,12 +89,11 @@
                         <th>Datum rođenja</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {% for dete in deca %}
                     <tr>
                         <td>{{ dete.ime }} {{ dete.prezime }}</td>
-                        <td>{{ dete.datum_rodjenja.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ dete.datum_rodjenja.strftime('%d.%m.%Y') if dete.datum_rodjenja else "-" }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

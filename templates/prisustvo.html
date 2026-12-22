@@ -3,12 +3,6 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p class="flash-message">{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="welcome">
     <h2>Evidencija prisustva dece</h2>
     <p>
@@ -56,7 +50,7 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra evidencije</th>
+                <th>Redni broj</th>
                 <th>Dete</th>
                 <th>Datum</th>
                 <th>Status prisustva</th>
@@ -67,7 +61,8 @@
         <tbody>
             {% for evidencija in evidencije %}
             <tr>
-                <td>{{ evidencija.sifra_evidencije }}</td>
+                <td>{{ loop.index }}</td>
+    
                 <td>
                     {% if evidencija.dete %}
                         {{ evidencija.dete.ime }} {{ evidencija.dete.prezime }}

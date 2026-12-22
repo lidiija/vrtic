@@ -23,7 +23,14 @@
                pattern="[0-9]{13}" required>
 
         <label>Datum rođenja *</label>
-        <input type="date" name="datum_rodjenja" required>
+<input
+    type="text"
+    name="datum_rodjenja"
+    placeholder="dd.mm.gggg. (npr. 15.03.2022.)"
+    pattern="(0[1-9]|[12][0-9]|3[01])\.(0[1-9]|1[0-2])\.[0-9]{4}\."
+    title="Unesite datum u formatu dd.mm.gggg. (npr. 15.03.2022.)"
+    required
+>
 
         <label>Pol</label>
         <select name="pol">

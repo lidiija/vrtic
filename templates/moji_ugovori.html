@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Moji ugovori</h2>
+    <p>Pregled ugovora o upisu vaše dece u vrtić.</p>
+</section>
+
+<section class="modules">
+
+    {% if ugovori %}
+
+        {% for ugovor, dete, odluka, prijava in ugovori %}
+
+            <div class="module-card">
+
+                <h3>{{ dete.ime }} {{ dete.prezime }}</h3>
+
+                <p>
+                    <strong>Datum zaključenja:</strong>
+                    {{ ugovor.datum_zakljucenja.strftime('%d.%m.%Y.') }}
+                </p>
+
+                <p>
+                    <strong>Datum početka:</strong>
+                    {{ ugovor.datum_pocetka.strftime('%d.%m.%Y.') }}
+                </p>
+
+                <p>
+                    <strong>Datum završetka:</strong>
+                    {% if ugovor.datum_zavrsetka %}
+                        {{ ugovor.datum_zavrsetka.strftime('%d.%m.%Y.') }}
+                    {% else %}
+                        Nije određen
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Status ugovora:</strong>
+                    {{ ugovor.status_ugovora }}
+                </p>
+
+                {% if ugovor.napomena %}
+                    <p>
+                        <strong>Napomena:</strong>
+                        {{ ugovor.napomena }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Trenutno nemate kreiranih ugovora.</p>
+
+    {% endif %}
+
+</section>
+
+<p>
+    <a href="{{ url_for('moj_portal') }}">
+        Nazad na moj portal
+    </a>
+</p>
+
+{% endblock %}
+```

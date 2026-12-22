@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="portal-raspored">
+
+    <section class="welcome">
+        <h2>Najava odsustva deteta</h2>
+        <p>Popunite podatke kako biste najavili odsustvo deteta iz vrtića.</p>
+        <a href="{{ url_for('moj_portal') }}">Nazad na moj portal</a>
+    </section>
+
+    <section class="modules">
+        <h3>Unos nove najave odsustva</h3>
+
+        {% with poruke = get_flashed_messages() %}
+            {% for poruka in poruke %}
+                <p class="flash-message">{{ poruka }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if deca %}
+            <form method="POST" action="{{ url_for('najava_odsustva_roditelja') }}" class="data-form">
+
+                <label>Izaberite dete:</label>
+                <select name="sifra_deteta" required>
+                    <option value="">Izaberite dete</option>
+                    {% for dete in deca %}
+                        <option value="{{ dete.sifra_deteta }}">
+                            {{ dete.ime }} {{ dete.prezime }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label>Datum početka odsustva:</label>
+                <input type="date" name="datum_od" required>
+
+                <label>Datum završetka odsustva:</label>
+                <input type="date" name="datum_do" required>
+
+                <label>Razlog odsustva:</label>
+                <textarea name="razlog" maxlength="255" rows="3"></textarea>
+
+                <button type="submit">Pošalji najavu odsustva</button>
+
+            </form>
+        {% else %}
+            <p>Nemate evidentiranu decu.</p>
+        {% endif %}
+    </section>
+
+    <section class="modules">
+        <h3>Moje najave odsustva</h3>
+
+        {% if odsustva %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Dete</th>
+                        <th>Od datuma</th>
+                        <th>Do datuma</th>
+                        <th>Razlog</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for odsustvo in odsustva %}
+                        <tr>
+                            <td>{{ odsustvo.dete.ime }} {{ odsustvo.dete.prezime }}</td>
+                            <td>{{ odsustvo.datum_od.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ odsustvo.datum_do.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ odsustvo.razlog or "-" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Još uvek niste najavili nijedno odsustvo.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

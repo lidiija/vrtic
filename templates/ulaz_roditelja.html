@@ -8,12 +8,6 @@
     <p>Prijavite se na svoj roditeljski nalog.</p>
 </section>
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p class="flash-message">{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="modules">
     <form method="POST">
         <label>E-mail adresa</label>

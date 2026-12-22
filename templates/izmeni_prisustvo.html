@@ -3,12 +3,6 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="welcome">
     <h2>Izmena evidencije prisustva</h2>
     <p>Izmena datuma ili statusa prisustva deteta.</p>

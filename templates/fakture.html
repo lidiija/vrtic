@@ -3,15 +3,8 @@
 
 {% block content %}
 
-<section>
-    {% with poruke = get_flashed_messages(with_categories=true) %}
-        {% for kategorija, poruka in poruke %}
-            <div class="alert alert-{{ kategorija }}">{{ poruka }}</div>
-        {% endfor %}
-    {% endwith %}
-</section>
-
 <div class="finansije-raspored">
+
 
     <section class="modules finansije-panel">
         <h2>Unos nove fakture</h2>
@@ -50,6 +43,8 @@
         {% endif %}
     </section>
 
+
+  
     <section class="modules finansije-panel">
         <h2>Pretraga i filtriranje faktura</h2>
 
@@ -90,16 +85,22 @@
         </form>
     </section>
 
+
+   
     <section class="modules finansije-tabela">
+
         <h2>Pregled svih faktura</h2>
 
         {% if fakture %}
-        <div class="table-container">
-            <table class="data-table">
+
+        <div class="table-container fakture-tabela-container">
+
+            <table class="data-table fakture-tabela">
+
                 <thead>
                     <tr>
                         <th>Broj fakture</th>
-                        <th>Ugovor i dete</th>
+                        <th>Dete</th>
                         <th>Datum izdavanja</th>
                         <th>Datum dospeća</th>
                         <th>Iznos (RSD)</th>
@@ -109,89 +110,129 @@
                 </thead>
 
                 <tbody>
+
                     {% for faktura in fakture %}
+
                     {% set uplata = uplate_po_fakturi.get(faktura.sifra_fakture) %}
 
                     <tr>
+
                         <td>{{ faktura.broj_fakture }}</td>
 
                         <td>
                             {% for ugovor in ugovori %}
                                 {% if ugovor.sifra_ugovora == faktura.sifra_ugovora %}
-                                    Ugovor {{ loop.index }} -
                                     {{ ugovor_deca.get(ugovor.sifra_ugovora, "Dete nije pronađeno") }}
                                 {% endif %}
                             {% endfor %}
                         </td>
 
-                        <td>{{ faktura.datum_izdavanja.strftime('%d.%m.%Y') }}</td>
-                        <td>{{ faktura.datum_dospeca.strftime('%d.%m.%Y') }}</td>
-                        <td>{{ faktura.iznos }}</td>
-                        <td>{{ faktura.status_fakture }}</td>
+                        <td>
+                            {{ faktura.datum_izdavanja.strftime('%d.%m.%Y') }}
+                        </td>
 
                         <td>
-                            <details>
+                            {{ faktura.datum_dospeca.strftime('%d.%m.%Y') }}
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(faktura.iznos|float) }}
+                        </td>
+
+                        <td>
+                            {{ faktura.status_fakture }}
+                        </td>
+
+                        <td class="faktura-akcije">
+
+                            <details class="faktura-izmena">
+
                                 <summary>Izmeni</summary>
 
-                                <form method="POST"
-                                      action="{{ url_for('izmeni_fakturu', sifra_fakture=faktura.sifra_fakture) }}">
+                                <div class="faktura-izmena-sadrzaj">
 
-                                    <label for="datum_izdavanja_{{ faktura.sifra_fakture }}">
-                                        Datum izdavanja:
-                                    </label>
-                                    <input type="date"
-                                           id="datum_izdavanja_{{ faktura.sifra_fakture }}"
-                                           name="datum_izdavanja"
-                                           value="{{ faktura.datum_izdavanja }}"
-                                           required>
+                                    <form method="POST"
+                                          action="{{ url_for('izmeni_fakturu', sifra_fakture=faktura.sifra_fakture) }}">
 
-                                    <label for="datum_dospeca_{{ faktura.sifra_fakture }}">
-                                        Datum dospeća:
-                                    </label>
-                                    <input type="date"
-                                           id="datum_dospeca_{{ faktura.sifra_fakture }}"
-                                           name="datum_dospeca"
-                                           value="{{ faktura.datum_dospeca }}"
-                                           required>
-
-                                    {% if uplata %}
-                                        <label for="iznos_{{ faktura.sifra_fakture }}">
-                                            Iznos (RSD):
+                                        <label for="datum_izdavanja_{{ faktura.sifra_fakture }}">
+                                            Datum izdavanja:
                                         </label>
-                                        <input type="number"
-                                               id="iznos_{{ faktura.sifra_fakture }}"
-                                               value="{{ faktura.iznos }}"
-                                               readonly>
-                                        <p>Iznos se ne može menjati jer je faktura već plaćena.</p>
-                                    {% else %}
-                                        <label for="iznos_{{ faktura.sifra_fakture }}">
-                                            Iznos (RSD):
-                                        </label>
-                                        <input type="number"
-                                               id="iznos_{{ faktura.sifra_fakture }}"
-                                               name="iznos"
-                                               value="{{ faktura.iznos }}"
-                                               min="0.01"
-                                               max="99999999.99"
-                                               step="0.01"
+
+                                        <input type="date"
+                                               id="datum_izdavanja_{{ faktura.sifra_fakture }}"
+                                               name="datum_izdavanja"
+                                               value="{{ faktura.datum_izdavanja.strftime('%Y-%m-%d') }}"
                                                required>
-                                    {% endif %}
 
-                                    <button type="submit">Sačuvaj izmene</button>
-                                </form>
+                                        <label for="datum_dospeca_{{ faktura.sifra_fakture }}">
+                                            Datum dospeća:
+                                        </label>
+
+                                        <input type="date"
+                                               id="datum_dospeca_{{ faktura.sifra_fakture }}"
+                                               name="datum_dospeca"
+                                               value="{{ faktura.datum_dospeca.strftime('%Y-%m-%d') }}"
+                                               required>
+
+                                        <label for="iznos_{{ faktura.sifra_fakture }}">
+                                            Iznos (RSD):
+                                        </label>
+
+                                        {% if uplata %}
+
+                                            <input type="number"
+                                                   id="iznos_{{ faktura.sifra_fakture }}"
+                                                   value="{{ faktura.iznos }}"
+                                                   readonly>
+
+                                            <p>
+                                                Iznos se ne može menjati jer je faktura već plaćena.
+                                            </p>
+
+                                        {% else %}
+
+                                            <input type="number"
+                                                   id="iznos_{{ faktura.sifra_fakture }}"
+                                                   name="iznos"
+                                                   value="{{ faktura.iznos }}"
+                                                   min="0.01"
+                                                   max="99999999.99"
+                                                   step="0.01"
+                                                   required>
+
+                                        {% endif %}
+
+                                        <button type="submit">
+                                            Sačuvaj izmene
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
                             </details>
+
                         </td>
+
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
+
             </table>
+
         </div>
 
         {% else %}
+
             <p>Još nema unetih faktura.</p>
+
         {% endif %}
+
     </section>
 
 </div>
 
 {% endblock %}
+```

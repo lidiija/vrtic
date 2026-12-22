@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Moje finansije</h2>
+    <p>Pregled faktura, uplata i refundacija.</p>
+</section>
+
+
+<section class="modules">
+
+    {% if fakture %}
+
+        {% for faktura in fakture %}
+
+            <article class="welcome portal-kartica">
+
+                <h3>Faktura broj {{ faktura.broj_fakture }}</h3>
+
+                <p>
+                    Datum izdavanja:
+                    {{ faktura.datum_izdavanja.strftime("%d.%m.%Y.") }}
+                </p>
+
+                <p>
+                    Datum dospeća:
+                    {{ faktura.datum_dospeca.strftime("%d.%m.%Y.") }}
+                </p>
+
+                <p>
+                    Iznos:
+                    <strong>{{ "%.2f"|format(faktura.iznos) }} RSD</strong>
+                </p>
+
+                <p>
+                    Status:
+                    <strong>{{ faktura.status_fakture }}</strong>
+                </p>
+
+                {% set uplata = uplate_po_fakturi[faktura.sifra_fakture] %}
+
+                {% if uplata %}
+
+                    <hr>
+
+                    <h4>Podaci o uplati</h4>
+
+                    <p>
+                        Datum uplate:
+                        {{ uplata.datum_uplate.strftime("%d.%m.%Y.") }}
+                    </p>
+
+                    <p>
+                        Način plaćanja:
+                        {{ uplata.nacin_placanja }}
+                    </p>
+
+                {% else %}
+
+                    <p>Za ovu fakturu još nije evidentirana uplata.</p>
+
+                    {% set prijave = prijave_po_fakturi[faktura.sifra_fakture] %}
+
+                    {% if prijave %}
+                        {% for prijava in prijave %}
+                            <p>
+                                Prijava uplate:
+                                {{ prijava.status }}
+                            </p>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if faktura.status_fakture in ["Neplaćena", "Neplacena"] %}
+
+                        <form method="POST"
+                              action="{{ url_for('prijavi_uplatu_roditelja', sifra_fakture=faktura.sifra_fakture) }}">
+
+                            <label>Datum uplate</label>
+                            <input type="date"
+                                   name="datum_uplate"
+                                   required>
+
+                            <label>Način plaćanja</label>
+                            <select name="nacin_placanja" required>
+                                <option value="">Izaberite</option>
+                                <option value="Gotovina">Gotovina</option>
+                                <option value="Uplata na račun">Uplata na račun</option>
+                                <option value="Kartica">Kartica</option>
+                            </select>
+
+                            <button type="submit">
+                                Prijavi uplatu
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+                {% set refundacije = refundacije_po_fakturi[faktura.sifra_fakture] %}
+
+                {% if refundacije %}
+
+                    <hr>
+
+                    <h4>Refundacije</h4>
+
+                    {% for refundacija in refundacije %}
+
+                        <p>
+                            Datum:
+                            {{ refundacija.datum_refundacije.strftime("%d.%m.%Y.") }}
+                        </p>
+
+                        <p>
+                            Iznos:
+                            {{ "%.2f"|format(refundacija.iznos_refundacije) }} RSD
+                        </p>
+
+                        <p>
+                            Razlog:
+                            {{ refundacija.razlog or "Nije naveden" }}
+                        </p>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Trenutno nemate izdatih faktura.</p>
+
+    {% endif %}
+
+</section>
+
+<p>
+    <a href="{{ url_for('moj_portal') }}">
+        Nazad na moj portal
+    </a>
+</p>
+
+{% endblock %}

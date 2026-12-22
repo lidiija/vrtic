@@ -1,8 +1,4 @@
 
-/* =========================================
-   OSNOVNA PODEŠAVANJA
-========================================= */
-
 * {
     margin: 0;
     padding: 0;
@@ -14,10 +10,6 @@ body {
     background-color: #f4f7f6;
     color: #333;
 }
-
-/* =========================================
-   ZAGLAVLJE I NAVIGACIJA
-========================================= */
 
 header {
     background-color: #286b57;
@@ -50,19 +42,11 @@ nav a:hover {
     background-color: #1d5141;
 }
 
-/* =========================================
-   GLAVNI SADRŽAJ
-========================================= */
-
 main {
     max-width: 1100px;
     margin: 35px auto;
     padding: 20px;
 }
-
-/* =========================================
-   NASLOVNE I SADRŽAJNE SEKCIJE
-========================================= */
 
 .welcome,
 .modules,
@@ -85,10 +69,6 @@ section h2 {
     line-height: 1.7;
 }
 
-/* =========================================
-   LISTA MODULA
-========================================= */
-
 .module-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -110,10 +90,6 @@ section h2 {
 .module-list a:hover {
     background-color: #c9e3d8;
 }
-
-/* =========================================
-   FORME
-========================================= */
 
 form {
     margin-top: 20px;
@@ -146,10 +122,6 @@ textarea:focus {
     box-shadow: 0 0 4px rgba(57, 134, 110, 0.3);
 }
 
-/* =========================================
-   DUGMAD
-========================================= */
-
 button,
 input[type="submit"] {
     background-color: #39866e;
@@ -166,20 +138,14 @@ input[type="submit"]:hover {
     background-color: #1d5141;
 }
 
-/* =========================================
-   TABELE
-========================================= */
-
-.data-table {
+.data-table,
+table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
     background-color: white;
 }
 
@@ -203,10 +169,6 @@ tr:hover {
     background-color: #e5f1ec;
 }
 
-/* =========================================
-   DETALJI I SAŽETAK
-========================================= */
-
 details {
     margin-top: 10px;
 }
@@ -216,10 +178,6 @@ summary {
     font-weight: bold;
     color: #286b57;
 }
-
-/* =========================================
-   PORUKE I OBAVEŠTENJA
-========================================= */
 
 .alert,
 .poruka {
@@ -241,10 +199,6 @@ summary {
     background-color: #e5f1ec;
     color: #286b57;
 }
-
-/* =========================================
-   RASPORED RODITELJSKOG PORTALA
-========================================= */
 
 .portal-raspored {
     display: grid;
@@ -271,10 +225,6 @@ summary {
     margin-top: 15px;
 }
 
-/* =========================================
-   DUGMIĆI U RODITELJSKOM PORTALU
-========================================= */
-
 .portal-raspored a:not(nav a) {
     display: inline-block;
     background-color: #39866e;
@@ -292,11 +242,6 @@ summary {
     background-color: #1d5141;
     color: white;
 }
-
-/* =========================================
-   RASPORED FINANSIJSKIH STRANICA:
-   FAKTURE, UPLATE I REFUNDACIJE
-========================================= */
 
 .finansije-raspored {
     display: grid;
@@ -346,11 +291,6 @@ summary {
     margin-top: 5px;
 }
 
-/* =========================================
-   DUGMIĆI ZA PRISTUP RODITELJA
-   I ZAPOSLENIH NA POČETNOJ STRANI
-========================================= */
-
 .pristup-panel .pristup-dugme {
     display: inline-block;
     background-color: #39866e;
@@ -369,12 +309,105 @@ summary {
     color: white;
 }
 
-/* =========================================
-   PRILAGOĐAVANJE MOBILNIM UREĐAJIMA
-========================================= */
+.pocetna-header {
+    text-align: center;
+    margin: 35px 0 45px;
+}
+
+.pcelica-ikona {
+    font-size: 50px;
+    margin-bottom: 10px;
+}
+
+.pocetna-header h2 {
+    color: #66513c;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.pocetna-header h3 {
+    color: #77634d;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.pocetna-header p {
+    color: #81776d;
+}
+
+.pocetna-paneli {
+    max-width: 1000px;
+    margin: 0 auto 40px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.pocetna-panel {
+    background: white;
+    padding: 32px;
+    border: 1px solid #eee3d4;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(80, 60, 30, 0.07);
+    text-align: center;
+}
+
+.panel-ikona {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.pocetna-panel h2 {
+    color: #66513c;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.pocetna-panel p {
+    color: #81776d;
+    margin-bottom: 25px;
+}
+
+.pocetna-akcije {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pocetna-akcije span {
+    color: #776b5d;
+    font-size: 14px;
+}
+
+.pocetna-panel .pristup-dugme {
+    display: block;
+    padding: 13px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.pocetna-panel .primarno {
+    background-color: #e8b94e;
+    color: #49391e;
+}
+
+.pocetna-panel .primarno:hover {
+    background-color: #d9a735;
+}
+
+.pocetna-panel .sekundarno {
+    background-color: #f6f0e5;
+    color: #66513c;
+    border: 1px solid #e8dcc8;
+}
+
+.pocetna-panel .sekundarno:hover {
+    background-color: #eee3d1;
+}
 
 @media (max-width: 768px) {
-
     main {
         margin: 15px auto;
         padding: 12px;
@@ -404,8 +437,6 @@ summary {
         white-space: nowrap;
     }
 
-    /* Roditeljski portal */
-
     .portal-raspored {
         grid-template-columns: 1fr;
     }
@@ -413,8 +444,6 @@ summary {
     .portal-odluke {
         grid-column: auto;
     }
-
-    /* Finansijske stranice */
 
     .finansije-raspored {
         grid-template-columns: 1fr;
@@ -424,3 +453,85 @@ summary {
         grid-column: auto;
     }
 }
+
+@media (max-width: 700px) {
+    .pocetna-paneli {
+        grid-template-columns: 1fr;
+    }
+
+    .pocetna-header h2 {
+        font-size: 27px;
+    }
+
+    .pocetna-header h3 {
+        font-size: 18px;
+    }
+
+    .pocetna-panel {
+        padding: 25px 20px;
+    }
+}
+/* PREGLED FAKTURA */
+
+.fakture-tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fakture-tabela {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.fakture-tabela th,
+.fakture-tabela td {
+    padding: 12px;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.faktura-akcije {
+    position: relative;
+}
+
+.faktura-izmena {
+    position: relative;
+}
+
+.faktura-izmena summary {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 8px 12px;
+}
+
+.faktura-izmena-sadrzaj {
+    position: absolute;
+    right: 0;
+    top: 35px;
+    z-index: 20;
+    width: 280px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.15);
+    white-space: normal;
+}
+
+.faktura-izmena-sadrzaj form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.faktura-izmena-sadrzaj input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.faktura-izmena-sadrzaj button {
+    margin-top: 8px;
+}
+
+

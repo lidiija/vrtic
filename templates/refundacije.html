@@ -3,12 +3,6 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages(with_categories=true) %}
-    {% for kategorija, poruka in poruke %}
-        <p class="alert">{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <div class="finansije-raspored">
 
     <section class="modules finansije-panel">

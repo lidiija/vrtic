@@ -9,12 +9,6 @@
 <body>
     <h1>Registracija roditelja</h1>
 
-    {% with poruke = get_flashed_messages() %}
-        {% for poruka in poruke %}
-            <p class="flash-message">{{ poruka }}</p>
-        {% endfor %}
-    {% endwith %}
-
     <form method="POST">
         <label>Ime *</label>
         <input type="text" name="ime" required>
@@ -43,9 +37,9 @@
         <button type="submit">Registruj se</button>
     </form>
 
-<p>Već imate nalog?
-    <a href="{{ url_for('ulaz_roditelja') }}">Prijavite se</a>
-</p>
+    <p>Već imate nalog?
+        <a href="{{ url_for('ulaz_roditelja') }}">Prijavite se</a>
     </p>
+
 </body>
 </html>

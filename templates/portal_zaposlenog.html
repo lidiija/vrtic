@@ -1,0 +1,27 @@
+ 
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>Portal zaposlenog</h2>
+    <p>Dobrodošli! Izaberite modul za obavljanje svojih poslova.</p>
+</section>
+
+<section class="modules">
+    <h2>Radni moduli</h2>
+
+    <div class="module-list">
+        <a href="{{ url_for('prisustvo') }}">Evidencija prisustva dece</a>
+        <a href="{{ url_for('odsustva') }}">Najave odsustva dece</a>
+        <a href="{{ url_for('deca') }}">Pregled dece</a>
+        <a href="{{ url_for('fakture') }}">Fakture</a>
+        <a href="{{ url_for('uplate') }}">Uplate</a>
+        <a href="{{ url_for('refundacije') }}">Refundacije</a>
+        <a href="{{ url_for('promena_lozinke') }}">Promena lozinke</a>
+    </div>
+</section>
+
+<p><a href="{{ url_for('odjava') }}">Odjavi se</a></p>
+
+{% endblock %}

@@ -3,38 +3,59 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Dobro došli u informacioni sistem vrtića Pčelica</h2>
+<section class="pocetna-header">
+    <div class="pcelica-ikona">🐝</div>
+
+    <h2>Vrtić Pčelica</h2>
+
+    <h3>Dobro došli u informacioni sistem vrtića Pčelica</h3>
+
     <p>Izaberite način pristupa informacionom sistemu.</p>
 </section>
 
-<section class="modules pristup-panel">
-    <h2>Pristup roditelja</h2>
+<section class="pocetna-paneli">
 
-    <p>Nemate nalog? Registrujte se.</p>
+    <div class="pocetna-panel">
+        <div class="panel-ikona">👨‍👩‍👧</div>
 
-    <a class="pristup-dugme"
-       href="{{ url_for('registracija_roditelja') }}">
-        Registracija roditelja
-    </a>
+        <h2>Pristup roditelja</h2>
 
-    <p>Već imate nalog?</p>
+        <p>Pristupite svom nalogu i pratite informacije o detetu.</p>
 
-    <a class="pristup-dugme"
-       href="{{ url_for('ulaz_roditelja') }}">
-        Prijava roditelja
-    </a>
-</section>
+        <div class="pocetna-akcije">
+            <span>Nemate nalog? Registrujte se.</span>
 
-<section class="modules pristup-panel">
-    <h2>Pristup zaposlenih</h2>
+            <a class="pristup-dugme sekundarno"
+               href="{{ url_for('registracija_roditelja') }}">
+                Registracija roditelja
+            </a>
 
-    <p>Pristup administrativnom delu sistema.</p>
+            <span>Već imate nalog?</span>
 
-    <a class="pristup-dugme"
-       href="{{ url_for('ulaz_zaposlenog') }}">
-        Prijava zaposlenih
-    </a>
+            <a class="pristup-dugme primarno"
+               href="{{ url_for('ulaz_roditelja') }}">
+                Prijava roditelja
+            </a>
+        </div>
+    </div>
+
+    <div class="pocetna-panel">
+        <div class="panel-ikona">🏫</div>
+
+        <h2>Pristup zaposlenih</h2>
+
+        <p>Pristup administrativnom delu informacionog sistema.</p>
+
+        <div class="pocetna-akcije">
+            <span>Imate nalog zaposlenog?</span>
+
+            <a class="pristup-dugme primarno"
+               href="{{ url_for('ulaz_zaposlenog') }}">
+                Prijava zaposlenih
+            </a>
+        </div>
+    </div>
+
 </section>
 
 {% endblock %}

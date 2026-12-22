@@ -3,12 +3,6 @@
 
 {% block content %}
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p class="flash-message">{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
 <section class="welcome">
     <h2>Najave odsustva dece</h2>
     <p>

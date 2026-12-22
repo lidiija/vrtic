@@ -1,16 +1,7 @@
 
- 
 {% extends "base.html" %}
 
 {% block content %}
-
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
-
-
 
 <section class="modules">
     <h2>Unos novog zaposlenog</h2>
@@ -63,8 +54,8 @@
 
         <tbody>
             {% for zaposleni in zaposleni %}
-<tr>
-    <td>{{ loop.index }}</td>
+            <tr>
+                <td>{{ loop.index }}</td>
                 <td>{{ zaposleni.ime }}</td>
                 <td>{{ zaposleni.prezime }}</td>
                 <td>{{ zaposleni.jmbg }}</td>

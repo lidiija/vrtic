@@ -12,6 +12,12 @@
     <header>
         <h1>Vrtić Pčelica</h1>
 
+        {% if ime_prijavljenog_zaposlenog %}
+            <p class="dobrodoslica">
+                Dobrodošli, {{ ime_prijavljenog_zaposlenog }}!
+            </p>
+        {% endif %}
+
         <nav>
             {% if session.get('uloga') == 'zaposleni' %}
                 <a href="{{ url_for('administracija') }}">Administracija</a>
