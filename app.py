@@ -205,7 +205,9 @@ def test_baza():
 @app.route("/roditelji", methods=["GET", "POST"])
 @zaposleni_required
 def roditelji():
-    svi_roditelji = Roditelj.query.all()
+    svi_roditelji = Roditelj.query.order_by(
+        Roditelj.broj_roditelja.asc()
+    ).all()
 
     return render_template(
         "roditelji.html",
@@ -245,6 +247,8 @@ def prijave():
     )
 
 
+
+
 @app.route("/kapaciteti", methods=["GET", "POST"])
 def kapaciteti():
     if request.method == "POST":
@@ -270,13 +274,44 @@ def kapaciteti():
 
         return redirect(url_for("kapaciteti"))
 
+    redosled_grupa = {
+         "jaslena grupa": 1,
+         "mlađa vaspitna grupa": 2,
+         "mladja vaspitna grupa": 2,
+         "srednja vaspitna grupa": 3,
+         "starija vaspitna grupa": 4
+    }
+
     svi_kapaciteti = Kapacitet.query.all()
+
+    svi_kapaciteti.sort(
+        key=lambda k: redosled_grupa.get(
+            k.naziv_grupe.strip().lower(), 99
+        )
+    )
+
+    broj_dece_po_grupi = {}
+
+    for kapacitet in svi_kapaciteti:
+        broj_dece = db.session.query(PrijavaZaUpis).join(
+            OdlukaOUpisu,
+            PrijavaZaUpis.sifra_prijave == OdlukaOUpisu.sifra_prijave
+        ).join(
+            Ugovor,
+            OdlukaOUpisu.sifra_odluke == Ugovor.sifra_odluke
+        ).filter(
+            PrijavaZaUpis.sifra_kapaciteta == kapacitet.sifra_kapaciteta,
+            OdlukaOUpisu.status_odluke == "Odobrena",
+            Ugovor.status_ugovora == "Aktivan"
+        ).count()
+
+        broj_dece_po_grupi[kapacitet.sifra_kapaciteta] = broj_dece
 
     return render_template(
         "kapacitet.html",
-        kapaciteti=svi_kapaciteti
+        kapaciteti=svi_kapaciteti,
+        broj_dece_po_grupi=broj_dece_po_grupi
     )
-
 
 @app.route("/ukloni-kapacitet", methods=["POST"])
 def ukloni_kapacitet():
@@ -433,6 +468,8 @@ def ukloni_zaposlenog():
 
     return redirect(url_for("zaposleni"))
 
+
+
 @app.route("/odluke", methods=["GET", "POST"])
 def odluke():
     if request.method == "POST":
@@ -521,15 +558,23 @@ def odluke():
         if prijava.sifra_prijave not in postojece_prijave
     ]
 
+    veze = RoditeljDete.query.all()
+
+    sve_prijave = PrijavaZaUpis.query.all()
+
+    prijave_po_sifri = {
+        prijava.sifra_prijave: prijava
+        for prijava in sve_prijave
+    }
+
     return render_template(
         "odluke.html",
         prijave=prijave_na_cekanju,
-        odluke=sve_odluke
+        odluke=sve_odluke,
+        veze=veze,
+        prijave_po_sifri=prijave_po_sifri
     )
 
-
-@app.route("/ugovori", methods=["GET", "POST"])
-def ugovori():
     if request.method == "POST":
         try:
             sifra_odluke = request.form["sifra_odluke"]
@@ -645,7 +690,6 @@ def ugovori():
         ugovori=svi_ugovori
     )
 
-
 @app.route("/fakture", methods=["GET", "POST"])
 def fakture():
     if request.method == "POST":
@@ -746,17 +790,75 @@ def fakture():
         )
 
     if sifra_fakture:
-        upit = upit.filter(
-            Faktura.sifra_fakture == sifra_fakture
-        )
+        if sifra_fakture.isdigit():
+            upit = upit.filter(
+                Faktura.broj_fakture == int(sifra_fakture)
+            )
+        else:
+            upit = upit.filter(False)
 
     sve_fakture = upit.order_by(
-        Faktura.datum_izdavanja.desc()
+        Faktura.broj_fakture.asc()
     ).all()
 
     aktivni_ugovori = Ugovor.query.filter_by(
         status_ugovora="Aktivan"
     ).all()
+
+    # Povezivanje ugovora sa detetom
+    sve_odluke = OdlukaOUpisu.query.all()
+    sve_prijave = PrijavaZaUpis.query.all()
+    sve_veze = RoditeljDete.query.all()
+
+    odluke_po_sifri = {
+        odluka.sifra_odluke: odluka
+        for odluka in sve_odluke
+    }
+
+    prijave_po_sifri = {
+        prijava.sifra_prijave: prijava
+        for prijava in sve_prijave
+    }
+
+    veze_po_paru = {
+        (veza.sifra_roditelja, veza.sifra_deteta): veza
+        for veza in sve_veze
+    }
+
+    ugovor_deca = {}
+
+    for ugovor in aktivni_ugovori:
+        odluka = odluke_po_sifri.get(ugovor.sifra_odluke)
+
+        if odluka:
+            prijava = prijave_po_sifri.get(
+                odluka.sifra_prijave
+            )
+
+            if prijava:
+                veza = veze_po_paru.get(
+                    (
+                        prijava.sifra_roditelja,
+                        prijava.sifra_deteta
+                    )
+                )
+
+                if veza and veza.dete:
+                    ugovor_deca[ugovor.sifra_ugovora] = (
+                        veza.dete.ime + " " + veza.dete.prezime
+                    )
+                else:
+                    ugovor_deca[ugovor.sifra_ugovora] = (
+                        "Dete nije pronađeno"
+                    )
+            else:
+                ugovor_deca[ugovor.sifra_ugovora] = (
+                    "Dete nije pronađeno"
+                )
+        else:
+            ugovor_deca[ugovor.sifra_ugovora] = (
+                "Dete nije pronađeno"
+            )
 
     sve_uplate = Uplata.query.all()
 
@@ -769,6 +871,7 @@ def fakture():
         "fakture.html",
         fakture=sve_fakture,
         ugovori=aktivni_ugovori,
+        ugovor_deca=ugovor_deca,
         status=status,
         datum_od=datum_od,
         datum_do=datum_do,
@@ -904,7 +1007,7 @@ def uplate():
         )
 
     sve_uplate = upit.order_by(
-        Uplata.datum_uplate.desc()
+        Uplata.broj_uplate.asc()
     ).all()
 
     neplacene_fakture = Faktura.query.filter(
@@ -932,9 +1035,6 @@ def uplate():
         nacin_placanja_filter=nacin_placanja_filter,
         sifra_fakture=sifra_fakture
     )
-
-
-
 @app.route("/izmeni-uplatu/<string:sifra_uplate>", methods=["POST"])
 def izmeni_uplatu(sifra_uplate):
     uplata = Uplata.query.get_or_404(sifra_uplate)
@@ -1079,7 +1179,7 @@ def refundacije():
 
     datum_od = request.args.get("datum_od", "")
     datum_do = request.args.get("datum_do", "")
-    sifra_uplate = request.args.get("sifra_uplate", "")
+    broj_uplate = request.args.get("sifra_uplate", "").strip()
 
     if datum_od:
         datum_od_obj = procitaj_datum(datum_od)
@@ -1105,18 +1205,24 @@ def refundacije():
             Refundacija.datum_refundacije <= datum_do_obj
         )
 
-    if sifra_uplate:
+    if broj_uplate:
+        if not broj_uplate.isdigit():
+            return finansijska_greska(
+                "Broj uplate mora biti ceo broj.", "refundacije"
+            )
+
         upit = upit.filter(
-            Refundacija.sifra_uplate == sifra_uplate
+            Uplata.broj_uplate == int(broj_uplate)
         )
 
     sve_refundacije = upit.order_by(
-        Refundacija.datum_refundacije.desc()
+        Refundacija.broj_refundacije.asc()
     ).all()
 
     sve_uplate = (
         db.session.query(Uplata, Faktura)
         .join(Faktura, Uplata.sifra_fakture == Faktura.sifra_fakture)
+        .order_by(Uplata.broj_uplate.asc())
         .all()
     )
 
@@ -1126,9 +1232,8 @@ def refundacije():
         refundacije=sve_refundacije,
         datum_od=datum_od,
         datum_do=datum_do,
-        sifra_uplate=sifra_uplate
+        sifra_uplate=broj_uplate
     )
-
 
 @app.route("/izmeni-refundaciju/<string:sifra_refundacije>", methods=["POST"])
 def izmeni_refundaciju(sifra_refundacije):
@@ -1199,8 +1304,6 @@ def izmeni_refundaciju(sifra_refundacije):
     return finansijsko_cuvanje(
         "Refundacija je uspešno izmenjena.", "refundacije"
     )
-
-
 # EVIDENCIJA PRISUSTVA
 
 @app.route("/prisustvo", methods=["GET", "POST"])
@@ -1434,6 +1537,122 @@ def dugovanja():
     )
 
 
+@app.route("/ugovori", methods=["GET", "POST"])
+def ugovori():
+    if request.method == "POST":
+        try:
+            sifra_odluke = request.form.get("sifra_odluke")
+
+            odluka = db.session.get(
+                OdlukaOUpisu,
+                sifra_odluke
+            )
+
+            if odluka is None:
+                flash("Izabrana odluka ne postoji.")
+                return redirect(url_for("ugovori"))
+
+            if odluka.status_odluke != "Odobrena":
+                flash("Ugovor se može zaključiti samo za odobrenu odluku.")
+                return redirect(url_for("ugovori"))
+
+            postojeci_ugovor = Ugovor.query.filter_by(
+                sifra_odluke=sifra_odluke
+            ).first()
+
+            if postojeci_ugovor:
+                flash("Za ovu odluku već postoji ugovor.")
+                return redirect(url_for("ugovori"))
+
+            datum_zakljucenja = procitaj_datum(
+                request.form.get("datum_zakljucenja")
+            )
+
+            datum_pocetka = procitaj_datum(
+                request.form.get("datum_pocetka")
+            )
+
+            datum_zavrsetka = procitaj_datum(
+                request.form.get("datum_zavrsetka")
+            )
+
+            if datum_zakljucenja is None or datum_pocetka is None:
+                flash("Datum zaključenja i datum početka su obavezni.")
+                return redirect(url_for("ugovori"))
+
+            if datum_zavrsetka and datum_zavrsetka < datum_pocetka:
+                flash("Datum završetka ne može biti pre datuma početka.")
+                return redirect(url_for("ugovori"))
+
+            status = request.form.get("status_ugovora")
+
+            if status not in ["Aktivan", "Završen", "Raskinut"]:
+                flash("Izabrani status ugovora nije ispravan.")
+                return redirect(url_for("ugovori"))
+
+            novi_ugovor = Ugovor(
+                sifra_odluke=sifra_odluke,
+                datum_zakljucenja=datum_zakljucenja,
+                datum_pocetka=datum_pocetka,
+                datum_zavrsetka=datum_zavrsetka,
+                status_ugovora=status,
+                napomena=request.form.get("napomena", "").strip() or None
+            )
+
+            db.session.add(novi_ugovor)
+            db.session.commit()
+
+            flash("Ugovor je uspešno sačuvan.")
+
+        except (ValueError, IntegrityError):
+            db.session.rollback()
+            flash("Ugovor nije sačuvan. Proverite unete podatke.")
+
+        return redirect(url_for("ugovori"))
+
+    ugovori_lista = Ugovor.query.all()
+
+    sve_odluke = OdlukaOUpisu.query.all()
+
+    odluke = [
+        odluka for odluka in sve_odluke
+        if odluka.status_odluke == "Odobrena"
+    ]
+
+    postojece_sifre = [
+        ugovor.sifra_odluke for ugovor in ugovori_lista
+    ]
+
+    odluke = [
+        odluka for odluka in odluke
+        if odluka.sifra_odluke not in postojece_sifre
+    ]
+
+    sve_prijave = PrijavaZaUpis.query.all()
+    veze = RoditeljDete.query.all()
+
+    odluke_po_sifri = {
+        odluka.sifra_odluke: odluka
+        for odluka in sve_odluke
+    }
+
+    prijave_po_sifri = {
+        prijava.sifra_prijave: prijava
+        for prijava in sve_prijave
+    }
+
+    return render_template(
+        "ugovori.html",
+        ugovori=ugovori_lista,
+        odluke=odluke,
+        prijave=sve_prijave,
+        veze=veze,
+        odluke_po_sifri=odluke_po_sifri,
+        prijave_po_sifri=prijave_po_sifri
+    )
+
+
+
 @app.route("/finansijski-izvestaji")
 def finansijski_izvestaji():
     izvestaji = {}
@@ -1547,8 +1766,6 @@ def finansijski_izvestaji():
         ukupno_refundirano=ukupno_refundirano,
         ukupno_neto=ukupno_neto
     )
-
-
 def roditelj_prijavljen():
     return (
         "korisnik_id" in session
@@ -1809,8 +2026,6 @@ def finansije_roditelja():
         refundacije=refundacije,
         prijave_uplata=prijave_uplata
     )
-
-
 @app.route("/prijavi-uplatu/<string:sifra_fakture>", methods=["POST"])
 @roditelj_required
 def prijavi_uplatu_roditelja(sifra_fakture):
@@ -2050,6 +2265,7 @@ def prijava_deteta_roditelja():
     )
 
 
+
 @app.route("/moj-portal")
 @roditelj_required
 def moj_portal():
@@ -2078,10 +2294,31 @@ def moj_portal():
         RoditeljDete.sifra_roditelja == roditelj.sifra_roditelja
     ).all()
 
+    odluke_po_detetu = {}
+
+    for dete in deca:
+        prijave = PrijavaZaUpis.query.filter_by(
+            sifra_roditelja=roditelj.sifra_roditelja,
+            sifra_deteta=dete.sifra_deteta
+        ).all()
+
+        odluke = []
+
+        for prijava in prijave:
+            odluka = OdlukaOUpisu.query.filter_by(
+                sifra_prijave=prijava.sifra_prijave
+            ).first()
+
+            if odluka:
+                odluke.append(odluka)
+
+        odluke_po_detetu[dete.sifra_deteta] = odluke
+
     return render_template(
         "moj_portal.html",
         roditelj=roditelj,
-        deca=deca
+        deca=deca,
+        odluke_po_detetu=odluke_po_detetu
     )
 
 

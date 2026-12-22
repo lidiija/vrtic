@@ -1,4 +1,8 @@
 
+/* =========================================
+   OSNOVNA PODEŠAVANJA
+========================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -9,81 +13,86 @@ body {
     font-family: Arial, sans-serif;
     background-color: #f4f7f6;
     color: #333;
-    line-height: 1.6;
 }
+
+/* =========================================
+   ZAGLAVLJE I NAVIGACIJA
+========================================= */
 
 header {
     background-color: #286b57;
     color: white;
-    padding: 25px 30px;
+    padding: 25px;
 }
 
 header h1 {
     text-align: center;
-    font-size: 30px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 nav {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 9px;
-    max-width: 1400px;
-    margin: 0 auto;
+    gap: 10px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    padding: 10px 14px;
+    padding: 10px 15px;
     background-color: #39866e;
-    border-radius: 7px;
-    font-size: 14px;
-    transition: background-color 0.2s, transform 0.2s;
+    border-radius: 6px;
+    transition: background-color 0.2s;
 }
 
 nav a:hover {
     background-color: #1d5141;
-    transform: translateY(-2px);
 }
 
+/* =========================================
+   GLAVNI SADRŽAJ
+========================================= */
+
 main {
-    width: 100%;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 35px auto;
     padding: 20px;
 }
 
+/* =========================================
+   NASLOVNE I SADRŽAJNE SEKCIJE
+========================================= */
+
 .welcome,
-.modules {
+.modules,
+section {
     background-color: white;
     padding: 30px;
     margin-bottom: 25px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .welcome h2,
-.modules h2 {
+.modules h2,
+section h2 {
     color: #286b57;
     margin-bottom: 15px;
-    font-size: 23px;
 }
 
 .welcome p {
     line-height: 1.7;
 }
 
-.modules h3 {
-    color: #286b57;
-    margin-bottom: 10px;
-}
+/* =========================================
+   LISTA MODULA
+========================================= */
 
 .module-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 18px;
+    gap: 15px;
     margin-top: 20px;
 }
 
@@ -91,72 +100,23 @@ main {
     display: block;
     background-color: #e5f1ec;
     color: #286b57;
-    padding: 22px;
+    padding: 20px;
     text-align: center;
     text-decoration: none;
-    border-radius: 9px;
+    border-radius: 8px;
     font-weight: bold;
-    transition: background-color 0.2s;
 }
 
 .module-list a:hover {
     background-color: #c9e3d8;
 }
 
-.module-list > div {
-    background-color: #e5f1ec;
-    padding: 22px;
-    border-radius: 9px;
-    text-align: center;
-}
-
-.module-list > div h3 {
-    font-size: 16px;
-}
-
-.module-list > div p {
-    color: #286b57;
-    font-size: 21px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
+/* =========================================
+   FORME
+========================================= */
 
 form {
     margin-top: 20px;
-}
-
-.data-form {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 12px;
-    max-width: 650px;
-    align-items: center;
-}
-
-.data-form label {
-    font-weight: bold;
-}
-
-.data-form input,
-.data-form select {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    width: 100%;
-}
-
-.data-form button {
-    grid-column: 2;
-    padding: 12px;
-    background-color: #286b57;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.data-form button:hover {
-    background-color: #1d5141;
 }
 
 label {
@@ -169,16 +129,13 @@ label {
 input,
 select,
 textarea {
-    display: block;
     width: 100%;
     padding: 11px;
     margin-bottom: 16px;
     border: 1px solid #cbd8d2;
-    border-radius: 7px;
-    background-color: white;
+    border-radius: 6px;
     font-family: Arial, sans-serif;
     font-size: 15px;
-    color: #333;
 }
 
 input:focus,
@@ -189,25 +146,19 @@ textarea:focus {
     box-shadow: 0 0 4px rgba(57, 134, 110, 0.3);
 }
 
-input[type="checkbox"],
-input[type="radio"] {
-    display: inline-block;
-    width: auto;
-    margin-right: 7px;
-}
+/* =========================================
+   DUGMAD
+========================================= */
 
-input[type="submit"],
-button {
-    display: inline-block;
+button,
+input[type="submit"] {
     background-color: #39866e;
     color: white;
     border: none;
     padding: 11px 20px;
-    border-radius: 7px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 15px;
-    font-weight: bold;
-    transition: background-color 0.2s;
 }
 
 button:hover,
@@ -215,16 +166,16 @@ input[type="submit"]:hover {
     background-color: #1d5141;
 }
 
-a {
-    color: #286b57;
+/* =========================================
+   TABELE
+========================================= */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
 }
 
-form a {
-    display: inline-block;
-    margin: 8px 10px;
-}
-
-.data-table,
 table {
     width: 100%;
     border-collapse: collapse;
@@ -232,24 +183,18 @@ table {
     background-color: white;
 }
 
-.data-table th,
 th {
     background-color: #286b57;
     color: white;
     padding: 13px;
     text-align: left;
-    white-space: nowrap;
 }
 
-.data-table td,
 td {
     padding: 12px;
-    border: 1px solid #e0e8e3;
-    text-align: left;
-    vertical-align: middle;
+    border-bottom: 1px solid #e0e8e3;
 }
 
-.data-table tr:nth-child(even),
 tr:nth-child(even) {
     background-color: #f4f7f6;
 }
@@ -258,35 +203,29 @@ tr:hover {
     background-color: #e5f1ec;
 }
 
-.table-container {
-    width: 100%;
-    overflow-x: auto;
-}
+/* =========================================
+   DETALJI I SAŽETAK
+========================================= */
 
 details {
-    min-width: 100px;
+    margin-top: 10px;
 }
 
 summary {
-    color: #286b57;
-    font-weight: bold;
     cursor: pointer;
-    padding: 5px;
+    font-weight: bold;
+    color: #286b57;
 }
 
-details form {
-    min-width: 220px;
-    padding: 15px;
-    background-color: #f4f7f6;
-    border-radius: 8px;
-    margin-top: 10px;
-}
+/* =========================================
+   PORUKE I OBAVEŠTENJA
+========================================= */
 
 .alert,
 .poruka {
     padding: 13px 16px;
     margin: 15px 0;
-    border-radius: 7px;
+    border-radius: 6px;
     background-color: #e5f1ec;
     color: #286b57;
 }
@@ -303,19 +242,146 @@ details form {
     color: #286b57;
 }
 
-hr {
-    border: none;
-    border-top: 1px solid #e0e8e3;
-    margin: 25px 0;
+/* =========================================
+   RASPORED RODITELJSKOG PORTALA
+========================================= */
+
+.portal-raspored {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
 }
 
+.portal-raspored > section {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.portal-odluke {
+    grid-column: 1 / -1;
+}
+
+.portal-raspored .welcome h3,
+.portal-raspored .modules h3 {
+    color: #286b57;
+    margin-bottom: 15px;
+}
+
+.portal-raspored .portal-odluke .welcome {
+    margin-top: 15px;
+}
+
+/* =========================================
+   DUGMIĆI U RODITELJSKOM PORTALU
+========================================= */
+
+.portal-raspored a:not(nav a) {
+    display: inline-block;
+    background-color: #39866e;
+    color: white;
+    text-decoration: none;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 15px;
+    transition: background-color 0.2s ease;
+}
+
+.portal-raspored a:not(nav a):hover {
+    background-color: #1d5141;
+    color: white;
+}
+
+/* =========================================
+   RASPORED FINANSIJSKIH STRANICA:
+   FAKTURE, UPLATE I REFUNDACIJE
+========================================= */
+
+.finansije-raspored {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.finansije-raspored > section {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.finansije-panel {
+    background-color: white;
+}
+
+.finansije-tabela {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.finansije-tabela .table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.finansije-raspored form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.finansije-raspored input,
+.finansije-raspored select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.finansije-raspored button {
+    width: fit-content;
+    margin-top: 5px;
+}
+
+.finansije-raspored form a {
+    margin-left: 0;
+    margin-top: 5px;
+}
+
+/* =========================================
+   DUGMIĆI ZA PRISTUP RODITELJA
+   I ZAPOSLENIH NA POČETNOJ STRANI
+========================================= */
+
+.pristup-panel .pristup-dugme {
+    display: inline-block;
+    background-color: #39866e;
+    color: white;
+    text-decoration: none;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    margin: 5px 0 15px;
+    transition: background-color 0.2s ease;
+}
+
+.pristup-panel .pristup-dugme:hover {
+    background-color: #1d5141;
+    color: white;
+}
+
+/* =========================================
+   PRILAGOĐAVANJE MOBILNIM UREĐAJIMA
+========================================= */
+
 @media (max-width: 768px) {
-    header {
-        padding: 20px 15px;
+
+    main {
+        margin: 15px auto;
+        padding: 12px;
     }
 
-    header h1 {
-        font-size: 24px;
+    header {
+        padding: 18px;
     }
 
     nav {
@@ -326,44 +392,35 @@ hr {
         text-align: center;
     }
 
-    main {
-        margin: 15px auto;
-        padding: 12px;
-    }
-
+    section,
     .welcome,
     .modules {
         padding: 20px;
     }
 
-    .welcome h2,
-    .modules h2 {
-        font-size: 20px;
-    }
-
-    .module-list {
-        grid-template-columns: 1fr;
-    }
-
-    .data-form {
-        grid-template-columns: 1fr;
-    }
-
-    .data-form button {
-        grid-column: 1;
-    }
-
-    .table-container {
-        overflow-x: auto;
-    }
-
     table {
-        min-width: 650px;
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
     }
 
-    input,
-    select,
-    textarea {
-        font-size: 16px;
+    /* Roditeljski portal */
+
+    .portal-raspored {
+        grid-template-columns: 1fr;
+    }
+
+    .portal-odluke {
+        grid-column: auto;
+    }
+
+    /* Finansijske stranice */
+
+    .finansije-raspored {
+        grid-template-columns: 1fr;
+    }
+
+    .finansije-tabela {
+        grid-column: auto;
     }
 }

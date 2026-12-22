@@ -1,4 +1,4 @@
- 
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -8,18 +8,33 @@
     <p>Izaberite način pristupa informacionom sistemu.</p>
 </section>
 
-<section class="modules">
+<section class="modules pristup-panel">
     <h2>Pristup roditelja</h2>
+
     <p>Nemate nalog? Registrujte se.</p>
-    <a href="{{ url_for('registracija_roditelja') }}">Registracija roditelja</a>
+
+    <a class="pristup-dugme"
+       href="{{ url_for('registracija_roditelja') }}">
+        Registracija roditelja
+    </a>
+
     <p>Već imate nalog?</p>
-    <a href="{{ url_for('ulaz_roditelja') }}">Prijava roditelja</a>
+
+    <a class="pristup-dugme"
+       href="{{ url_for('ulaz_roditelja') }}">
+        Prijava roditelja
+    </a>
 </section>
 
-<section class="modules">
+<section class="modules pristup-panel">
     <h2>Pristup zaposlenih</h2>
+
     <p>Pristup administrativnom delu sistema.</p>
-    <a href="{{ url_for('ulaz_zaposlenog') }}">Prijava zaposlenih</a>
+
+    <a class="pristup-dugme"
+       href="{{ url_for('ulaz_zaposlenog') }}">
+        Prijava zaposlenih
+    </a>
 </section>
 
 {% endblock %}

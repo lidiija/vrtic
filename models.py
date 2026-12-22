@@ -14,7 +14,19 @@ def nova_sifra():
 class Roditelj(db.Model):
     __tablename__ = "roditelj"
 
-    sifra_roditelja = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_roditelja = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    broj_roditelja = db.Column(
+        db.Integer,
+        unique=True,
+        nullable=False,
+        autoincrement=True
+    )
+
     ime = db.Column(db.String(50), nullable=False)
     prezime = db.Column(db.String(50), nullable=False)
     jmbg = db.Column(db.String(13), unique=True, nullable=False)
@@ -22,14 +34,21 @@ class Roditelj(db.Model):
     email = db.Column(db.String(100))
     adresa = db.Column(db.String(150))
 
-    deca = db.relationship("RoditeljDete", back_populates="roditelj")
-
+    deca = db.relationship(
+        "RoditeljDete",
+        back_populates="roditelj"
+    )
 
 
 class Dete(db.Model):
     __tablename__ = "dete"
 
-    sifra_deteta = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_deteta = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     ime = db.Column(db.String(50), nullable=False)
     prezime = db.Column(db.String(50), nullable=False)
     jmbg = db.Column(db.String(13), unique=True, nullable=False)
@@ -37,13 +56,21 @@ class Dete(db.Model):
     pol = db.Column(db.String(10))
     adresa = db.Column(db.String(150))
 
-    roditelji = db.relationship("RoditeljDete", back_populates="dete")
+    roditelji = db.relationship(
+        "RoditeljDete",
+        back_populates="dete"
+    )
+
     evidencije_prisustva = db.relationship(
-        "EvidencijaPrisustva", back_populates="dete"
+        "EvidencijaPrisustva",
+        back_populates="dete"
     )
+
     najave_odsustva = db.relationship(
-        "NajavaOdsustva", back_populates="dete"
+        "NajavaOdsustva",
+        back_populates="dete"
     )
+
 
 class RoditeljDete(db.Model):
     __tablename__ = "roditelj_dete"
@@ -60,14 +87,26 @@ class RoditeljDete(db.Model):
         primary_key=True
     )
 
-    roditelj = db.relationship("Roditelj", back_populates="deca")
-    dete = db.relationship("Dete", back_populates="roditelji")
+    roditelj = db.relationship(
+        "Roditelj",
+        back_populates="deca"
+    )
+
+    dete = db.relationship(
+        "Dete",
+        back_populates="roditelji"
+    )
 
 
 class PrijavaZaUpis(db.Model):
     __tablename__ = "prijava_za_upis"
 
-    sifra_prijave = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_prijave = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     sifra_roditelja = db.Column(db.String(36), nullable=False)
     sifra_deteta = db.Column(db.String(36), nullable=False)
 
@@ -90,7 +129,10 @@ class PrijavaZaUpis(db.Model):
     __table_args__ = (
         ForeignKeyConstraint(
             ["sifra_roditelja", "sifra_deteta"],
-            ["roditelj_dete.sifra_roditelja", "roditelj_dete.sifra_deteta"]
+            [
+                "roditelj_dete.sifra_roditelja",
+                "roditelj_dete.sifra_deteta"
+            ]
         ),
     )
 
@@ -98,12 +140,18 @@ class PrijavaZaUpis(db.Model):
 class OdlukaOUpisu(db.Model):
     __tablename__ = "odluka_o_upisu"
 
-    sifra_odluke = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_odluke = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     sifra_prijave = db.Column(
         db.String(36),
         db.ForeignKey("prijava_za_upis.sifra_prijave"),
         nullable=False
     )
+
     datum_odluke = db.Column(db.Date, nullable=False)
     status_odluke = db.Column(db.String(30), nullable=False)
     razlog_odbijanja = db.Column(db.String(255))
@@ -113,12 +161,18 @@ class OdlukaOUpisu(db.Model):
 class Ugovor(db.Model):
     __tablename__ = "ugovor"
 
-    sifra_ugovora = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_ugovora = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     sifra_odluke = db.Column(
         db.String(36),
         db.ForeignKey("odluka_o_upisu.sifra_odluke"),
         nullable=False
     )
+
     datum_zakljucenja = db.Column(db.Date, nullable=False)
     datum_pocetka = db.Column(db.Date, nullable=False)
     datum_zavrsetka = db.Column(db.Date)
@@ -129,7 +183,12 @@ class Ugovor(db.Model):
 class Kapacitet(db.Model):
     __tablename__ = "kapacitet"
 
-    sifra_kapaciteta = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_kapaciteta = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     naziv_grupe = db.Column(db.String(100), nullable=False)
     broj_mesta = db.Column(db.Integer, nullable=False)
     opis = db.Column(db.String(255))
@@ -138,7 +197,12 @@ class Kapacitet(db.Model):
 class Zaposleni(db.Model):
     __tablename__ = "zaposleni"
 
-    sifra_zaposlenog = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_zaposlenog = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
     ime = db.Column(db.String(50), nullable=False)
     prezime = db.Column(db.String(50), nullable=False)
     jmbg = db.Column(db.String(13), unique=True, nullable=False)
@@ -190,13 +254,13 @@ class Korisnik(db.Model):
     zaposleni = db.relationship("Zaposleni")
 
 
-
-
 class EvidencijaPrisustva(db.Model):
     __tablename__ = "evidencija_prisustva"
 
     sifra_evidencije = db.Column(
-        db.String(36), primary_key=True, default=nova_sifra
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
     )
 
     sifra_deteta = db.Column(
@@ -207,14 +271,20 @@ class EvidencijaPrisustva(db.Model):
 
     datum = db.Column(db.Date, nullable=False)
     status_prisustva = db.Column(db.String(30), nullable=False)
-    dete = db.relationship("Dete", back_populates="evidencije_prisustva")
+
+    dete = db.relationship(
+        "Dete",
+        back_populates="evidencije_prisustva"
+    )
 
 
 class NajavaOdsustva(db.Model):
     __tablename__ = "najava_odsustva"
 
     sifra_najave = db.Column(
-        db.String(36), primary_key=True, default=nova_sifra
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
     )
 
     sifra_deteta = db.Column(
@@ -226,13 +296,28 @@ class NajavaOdsustva(db.Model):
     datum_od = db.Column(db.Date, nullable=False)
     datum_do = db.Column(db.Date, nullable=False)
     razlog = db.Column(db.String(255))
-    dete = db.relationship("Dete", back_populates="najave_odsustva")
+
+    dete = db.relationship(
+        "Dete",
+        back_populates="najave_odsustva"
+    )
 
 
 class Faktura(db.Model):
     __tablename__ = "faktura"
 
-    sifra_fakture = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_fakture = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    broj_fakture = db.Column(
+        db.Integer,
+        unique=True,
+        nullable=False,
+        autoincrement=True
+    )
 
     sifra_ugovora = db.Column(
         db.String(36),
@@ -249,7 +334,18 @@ class Faktura(db.Model):
 class Uplata(db.Model):
     __tablename__ = "uplata"
 
-    sifra_uplate = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_uplate = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    broj_uplate = db.Column(
+        db.Integer,
+        unique=True,
+        nullable=False,
+        autoincrement=True
+    )
 
     sifra_fakture = db.Column(
         db.String(36),
@@ -260,6 +356,7 @@ class Uplata(db.Model):
 
     datum_uplate = db.Column(db.Date, nullable=False)
     nacin_placanja = db.Column(db.String(50))
+
 
 class PrijavaUplate(db.Model):
     __tablename__ = "prijava_uplate"
@@ -293,7 +390,18 @@ class PrijavaUplate(db.Model):
 class Refundacija(db.Model):
     __tablename__ = "refundacija"
 
-    sifra_refundacije = db.Column(db.String(36), primary_key=True, default=nova_sifra)
+    sifra_refundacije = db.Column(
+        db.String(36),
+        primary_key=True,
+        default=nova_sifra
+    )
+
+    broj_refundacije = db.Column(
+        db.Integer,
+        unique=True,
+        nullable=False,
+        autoincrement=True
+    )
 
     sifra_uplate = db.Column(
         db.String(36),

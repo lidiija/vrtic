@@ -3,12 +3,7 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Evidencija odluka o upisu</h2>
-    <p>
-        Pregled i obrada odluka o prijemu dece u vrtić Pčelica.
-    </p>
-</section>
+
 
 {% with poruke = get_flashed_messages() %}
     {% for poruka in poruke %}
@@ -22,14 +17,15 @@
     {% if prijave %}
     <form method="POST" action="{{ url_for('odluke') }}" class="data-form">
 
-        <label>Prijava:</label>
+        <label>Dete:</label>
         <select name="sifra_prijave" required>
-            <option value="">Izaberite prijavu</option>
+            <option value="">Izaberite dete</option>
+
             {% for prijava in prijave %}
                 <option value="{{ prijava.sifra_prijave }}">
-                    Prijava {{ loop.index }} -
                     {% for veza in veze %}
-                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                              and veza.sifra_deteta == prijava.sifra_deteta %}
                             {{ veza.dete.ime }} {{ veza.dete.prezime }}
                         {% endif %}
                     {% endfor %}
@@ -66,8 +62,8 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Redni broj</th>
-                <th>Prijava</th>
+                <th>Redni broj odluke</th>
+                <th>Ime i prezime deteta</th>
                 <th>Datum odluke</th>
                 <th>Status odluke</th>
                 <th>Razlog odbijanja</th>
@@ -79,16 +75,28 @@
             {% for odluka in odluke %}
             <tr>
                 <td>{{ loop.index }}</td>
+
                 <td>
-                    {% for prijava in prijave %}
-                        {% if prijava.sifra_prijave == odluka.sifra_prijave %}
-                            Prijava - {{ prijava.sifra_prijave[:8] }}
-                        {% endif %}
-                    {% endfor %}
+                    {% set prijava_odluke = prijave_po_sifri.get(odluka.sifra_prijave) %}
+
+                    {% if prijava_odluke %}
+                        {% for veza in veze %}
+                            {% if veza.sifra_roditelja == prijava_odluke.sifra_roditelja
+                                  and veza.sifra_deteta == prijava_odluke.sifra_deteta %}
+                                {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
                 </td>
-                <td>{{ odluka.datum_odluke.strftime('%d.%m.%Y') }}</td>
+
+                <td>
+                    {{ odluka.datum_odluke.strftime('%d.%m.%Y') }}
+                </td>
+
                 <td>{{ odluka.status_odluke }}</td>
+
                 <td>{{ odluka.razlog_odbijanja or "-" }}</td>
+
                 <td>{{ odluka.obrazlozenje or "-" }}</td>
             </tr>
             {% else %}

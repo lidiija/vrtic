@@ -1,15 +1,15 @@
-
+ 
 {% extends "base.html" %}
 
 {% block content %}
 
-<h2>Moje finansije</h2>
-<p>Pregled faktura, uplata i refundacija za vašu decu.</p>
+
 
 <h3>Fakture</h3>
 
 <table>
     <tr>
+        <th>Broj fakture</th>
         <th>Dete</th>
         <th>Datum izdavanja</th>
         <th>Datum dospeća</th>
@@ -20,6 +20,7 @@
 
     {% for faktura, dete in fakture %}
     <tr>
+        <td>{{ faktura.broj_fakture }}</td>
         <td>{{ dete.ime }} {{ dete.prezime }}</td>
         <td>{{ faktura.datum_izdavanja.strftime('%d.%m.%Y') }}</td>
         <td>{{ faktura.datum_dospeca.strftime('%d.%m.%Y') }}</td>
@@ -66,7 +67,7 @@
 
     {% else %}
     <tr>
-        <td colspan="6">Nemate evidentiranih faktura.</td>
+        <td colspan="7">Nemate evidentiranih faktura.</td>
     </tr>
     {% endfor %}
 </table>
@@ -97,20 +98,24 @@
 
 <table>
     <tr>
+        <th>Broj uplate</th>
         <th>Datum uplate</th>
+        <th>Broj fakture</th>
         <th>Iznos fakture</th>
         <th>Način plaćanja</th>
     </tr>
 
     {% for uplata, faktura in uplate %}
     <tr>
+        <td>{{ uplata.broj_uplate }}</td>
         <td>{{ uplata.datum_uplate.strftime('%d.%m.%Y') }}</td>
+        <td>{{ faktura.broj_fakture }}</td>
         <td>{{ "%.2f"|format(faktura.iznos) }} RSD</td>
         <td>{{ uplata.nacin_placanja }}</td>
     </tr>
     {% else %}
     <tr>
-        <td colspan="3">Nemate evidentiranih uplata.</td>
+        <td colspan="5">Nemate evidentiranih uplata.</td>
     </tr>
     {% endfor %}
 </table>
@@ -119,6 +124,9 @@
 
 <table>
     <tr>
+        <th>Broj refundacije</th>
+        <th>Broj uplate</th>
+        <th>Broj fakture</th>
         <th>Datum refundacije</th>
         <th>Iznos</th>
         <th>Razlog</th>
@@ -126,13 +134,16 @@
 
     {% for refundacija, uplata, faktura in refundacije %}
     <tr>
+        <td>{{ refundacija.broj_refundacije }}</td>
+        <td>{{ uplata.broj_uplate }}</td>
+        <td>{{ faktura.broj_fakture }}</td>
         <td>{{ refundacija.datum_refundacije.strftime('%d.%m.%Y') }}</td>
         <td>{{ "%.2f"|format(refundacija.iznos_refundacije) }} RSD</td>
         <td>{{ refundacija.razlog or "-" }}</td>
     </tr>
     {% else %}
     <tr>
-        <td colspan="3">Nemate evidentiranih refundacija.</td>
+        <td colspan="6">Nemate evidentiranih refundacija.</td>
     </tr>
     {% endfor %}
 </table>

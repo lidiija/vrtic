@@ -3,12 +3,7 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Evidencija ugovora</h2>
-    <p>
-        Evidencija ugovora o upisu dece u vrtić Pčelica.
-    </p>
-</section>
+
 
 {% with poruke = get_flashed_messages() %}
     {% for poruka in poruke %}
@@ -23,21 +18,22 @@
 
     <form method="POST" action="{{ url_for('ugovori') }}" class="data-form">
 
-        <label>Odluka o upisu:</label>
+        <label>Ime i prezime deteta:</label>
         <select name="sifra_odluke" required>
-            <option value="">Izaberite odobrenu odluku</option>
+            <option value="">Izaberite dete</option>
+
             {% for odluka in odluke %}
                 <option value="{{ odluka.sifra_odluke }}">
-                    Odluka {{ loop.index }} -
-                    {% for prijava in prijave %}
-                        {% if prijava.sifra_prijave == odluka.sifra_prijave %}
-                            {% for veza in veze %}
-                                {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
-                                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
-                                {% endif %}
-                            {% endfor %}
-                        {% endif %}
-                    {% endfor %}
+                    {% set prijava = prijave_po_sifri.get(odluka.sifra_prijave) %}
+
+                    {% if prijava %}
+                        {% for veza in veze %}
+                            {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                                  and veza.sifra_deteta == prijava.sifra_deteta %}
+                                {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
                 </option>
             {% endfor %}
         </select>
@@ -77,7 +73,7 @@
         <thead>
             <tr>
                 <th>Redni broj ugovora</th>
-                <th>Odluka</th>
+                <th>Ime i prezime deteta</th>
                 <th>Datum zaključenja</th>
                 <th>Datum početka</th>
                 <th>Datum završetka</th>
@@ -90,15 +86,27 @@
             {% for ugovor in ugovori %}
             <tr>
                 <td>{{ loop.index }}</td>
+
                 <td>
-                    {% for odluka in odluke %}
-                        {% if odluka.sifra_odluke == ugovor.sifra_odluke %}
-                            Odluka {{ loop.index }}
+                    {% set odluka = odluke_po_sifri.get(ugovor.sifra_odluke) %}
+
+                    {% if odluka %}
+                        {% set prijava = prijave_po_sifri.get(odluka.sifra_prijave) %}
+
+                        {% if prijava %}
+                            {% for veza in veze %}
+                                {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                                      and veza.sifra_deteta == prijava.sifra_deteta %}
+                                    {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                                {% endif %}
+                            {% endfor %}
                         {% endif %}
-                    {% endfor %}
+                    {% endif %}
                 </td>
+
                 <td>{{ ugovor.datum_zakljucenja.strftime('%d.%m.%Y') }}</td>
                 <td>{{ ugovor.datum_pocetka.strftime('%d.%m.%Y') }}</td>
+
                 <td>
                     {% if ugovor.datum_zavrsetka %}
                         {{ ugovor.datum_zavrsetka.strftime('%d.%m.%Y') }}
@@ -106,9 +114,11 @@
                         -
                     {% endif %}
                 </td>
+
                 <td>{{ ugovor.status_ugovora }}</td>
                 <td>{{ ugovor.napomena or "-" }}</td>
             </tr>
+
             {% else %}
             <tr>
                 <td colspan="7">Još nema unetih ugovora.</td>

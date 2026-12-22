@@ -3,13 +3,6 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Prijave za upis dece</h2>
-    <p>
-        Pregled prijava koje su roditelji podneli za upis dece
-        u vrtić Pčelica.
-    </p>
-</section>
 
 <section class="modules">
     <h2>Spisak prijava</h2>
@@ -17,7 +10,7 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Redni broj</th>
+                <th>Redni broj prijave</th>
                 <th>Roditelj</th>
                 <th>Dete</th>
                 <th>Datum prijave</th>
@@ -33,22 +26,30 @@
 
                 <td>
                     {% for veza in veze %}
-                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
-                            {{ veza.roditelj.ime }} {{ veza.roditelj.prezime }}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                              and veza.sifra_deteta == prijava.sifra_deteta %}
+                            {{ veza.roditelj.ime }}
+                            {{ veza.roditelj.prezime }}
                         {% endif %}
                     {% endfor %}
                 </td>
 
                 <td>
                     {% for veza in veze %}
-                        {% if veza.sifra_roditelja == prijava.sifra_roditelja and veza.sifra_deteta == prijava.sifra_deteta %}
-                            {{ veza.dete.ime }} {{ veza.dete.prezime }}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                              and veza.sifra_deteta == prijava.sifra_deteta %}
+                            {{ veza.dete.ime }}
+                            {{ veza.dete.prezime }}
                         {% endif %}
                     {% endfor %}
                 </td>
 
-                <td>{{ prijava.datum_prijave.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    {{ prijava.datum_prijave.strftime('%d.%m.%Y') }}
+                </td>
+
                 <td>{{ prijava.status_prijave }}</td>
+
                 <td>{{ prijava.napomena or "-" }}</td>
             </tr>
             {% else %}

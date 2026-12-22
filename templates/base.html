@@ -30,7 +30,6 @@
 
             {% elif session.get('uloga') == 'roditelj' %}
                 <a href="{{ url_for('moj_portal') }}">Moj portal</a>
-                <a href="{{ url_for('finansije_roditelja') }}">Moje finansije</a>
                 <a href="{{ url_for('odjava') }}">Odjava</a>
             {% endif %}
         </nav>

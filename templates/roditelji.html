@@ -2,13 +2,7 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Evidencija roditelja</h2>
-    <p>
-        Pregled registrovanih roditelja i njihovih podataka
-        u informacionom sistemu vrtića Pčelica.
-    </p>
-</section>
+
 
 {% with poruke = get_flashed_messages() %}
     {% if poruke %}
@@ -24,32 +18,30 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th>Šifra roditelja</th>
+                <th>Broj roditelja</th>
                 <th>Ime</th>
                 <th>Prezime</th>
                 <th>JMBG</th>
                 <th>Telefon</th>
                 <th>Email</th>
                 <th>Adresa</th>
-              
             </tr>
         </thead>
 
         <tbody>
             {% for roditelj in roditelji %}
             <tr>
-                <td>{{ roditelj.sifra_roditelja }}</td>
+                <td>{{ roditelj.broj_roditelja }}</td>
                 <td>{{ roditelj.ime }}</td>
                 <td>{{ roditelj.prezime }}</td>
                 <td>{{ roditelj.jmbg }}</td>
                 <td>{{ roditelj.telefon or "-" }}</td>
                 <td>{{ roditelj.email or "-" }}</td>
                 <td>{{ roditelj.adresa or "-" }}</td>
-                
             </tr>
             {% else %}
             <tr>
-                <td colspan="8">Trenutno nema registrovanih roditelja.</td>
+                <td colspan="7">Trenutno nema registrovanih roditelja.</td>
             </tr>
             {% endfor %}
         </tbody>

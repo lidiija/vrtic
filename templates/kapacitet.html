@@ -3,12 +3,7 @@
 
 {% block content %}
 
-<section class="welcome">
-    <h2>Evidencija kapaciteta vrtića</h2>
-    <p>
-        Upravljanje grupama i pregled raspoloživih mesta u vrtiću Pčelica.
-    </p>
-</section>
+
 
 {% with poruke = get_flashed_messages() %}
     {% if poruke %}
@@ -47,6 +42,7 @@
                 <th>Naziv grupe</th>
                 <th>Broj mesta</th>
                 <th>Opis</th>
+                <th>Broj dece u grupi</th>
                 <th>Upravljanje</th>
             </tr>
         </thead>
@@ -58,6 +54,12 @@
                 <td>{{ kapacitet.naziv_grupe }}</td>
                 <td>{{ kapacitet.broj_mesta }}</td>
                 <td>{{ kapacitet.opis or "-" }}</td>
+
+                <td>
+                    {{ broj_dece_po_grupi.get(kapacitet.sifra_kapaciteta, 0) }}
+                    / {{ kapacitet.broj_mesta }}
+                </td>
+
                 <td>
                     <form method="POST" action="{{ url_for('ukloni_kapacitet') }}"
                           onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovu grupu?');">
@@ -69,7 +71,7 @@
             </tr>
             {% else %}
             <tr>
-                <td colspan="5">Još nema unetih grupa.</td>
+                <td colspan="6">Još nema unetih grupa.</td>
             </tr>
             {% endfor %}
         </tbody>
