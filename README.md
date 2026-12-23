@@ -27,17 +27,16 @@ eVrtić je informacioni sistem namenjen lakšem upravljanju svakodnevnim poslovi
 
 ## Korišćene tehnologije
 
-| Tehnologija | Uloga |
-|---|---|
-| Python | Programska logika aplikacije |
-| Flask | Razvoj web aplikacije i obrada zahteva |
-| HTML | Struktura web stranica |
-| CSS | Izgled i stilizovanje stranica |
-| Jinja2 | Dinamički prikaz podataka |
-| SQLAlchemy | Rad sa bazom podataka |
-| MariaDB/MySQL | Čuvanje podataka |
-| Werkzeug | Zaštita i provera lozinki |
-| python-dotenv | Učitavanje konfiguracionih podataka |
+Tehnologija-Uloga 
+
+Python - Programska logika aplikacije 
+ Flask -Razvoj web aplikacije i obrada zahteva 
+HTML - Struktura web stranica 
+CSS- Izgled i stilizovanje stranica 
+Jinja2- Dinamički prikaz podataka 
+SQLAlchemy -Rad sa bazom podataka 
+MariaDB/MySQL-Čuvanje podataka 
+python-dotenv- Učitavanje konfiguracionih podataka 
 
 ## Osnovni obim i opcione nadogradnje
 
@@ -59,16 +58,16 @@ eVrtić je informacioni sistem namenjen lakšem upravljanju svakodnevnim poslovi
 
 ## Najvažniji procesi
 
-| Proces | Ekrani | Podaci |
-|---|---|---|
-| Registracija i prijava | Registracija i prijava korisnika | Korisnici, roditelji |
-| Upis deteta | Forma za upis, administracija upisa | Deca, roditelji, zahtevi |
-| Evidencija dece | Spisak dece | Deca, grupe, roditelji |
-| Evidencija zaposlenih | Zaposleni | Zaposleni, korisnički nalozi |
-| Upravljanje ugovorima | Pregled ugovora | Ugovori, deca, roditelji |
-| Evidencija prisustva | Prisustvo | Deca, datumi, statusi |
-| Najava odsustva | Roditeljski portal | Deca, najave odsustva |
-| Finansije | Finansije roditelja i administracije | Fakture, uplate, refundacije |
+Registracija i prijava korisnika 
+Upis deteta 
+Forma za upis, administracija upisa
+Evidencija dece 
+Spisak dece 
+Evidencija zaposlenih 
+Upravljanje ugovorima ,pregled ugovora 
+Evidencija prisustva 
+Najava odsustva 
+ Finansije 
 
 ## Pokretanje projekta
 
@@ -107,7 +106,7 @@ pip install -r requirements.txt
 
 Pre pokretanja aplikacije potrebno je pokrenuti MariaDB/MySQL server i kreirati bazu podataka.
 
-U `.env` datoteci potrebno je podesiti podatke za povezivanje sa bazom, u skladu sa konfiguracijom aplikacije. Ova datoteka sadrži poverljive podatke i ne postavlja se na GitHub.
+U .env datoteci potrebno je podesiti podatke za povezivanje sa bazom, u skladu sa konfiguracijom aplikacije. Ova datoteka sadrži poverljive podatke i ne postavlja se na GitHub.
 
 **Naziv baze podataka:** Uneti stvarni naziv baze iz projekta.
 
@@ -125,8 +124,7 @@ Ukoliko ne postoje automatizovani testovi, aplikacija se proverava ručnim ispro
 
 Aplikacija se pokreće komandom:
 
-```bash
-python app.py
+app.py
 ```
 
 Nakon pokretanja, aplikaciji se pristupa putem adrese:
