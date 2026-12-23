@@ -3,8 +3,6 @@
 
 {% block content %}
 
-
-
 <section class="modules">
     <h2>Spisak dece</h2>
 
@@ -16,7 +14,6 @@
                 <th>Prezime</th>
                 <th>JMBG</th>
                 <th>Datum rođenja</th>
-                <th>Pol</th>
                 <th>Adresa</th>
             </tr>
         </thead>
@@ -29,12 +26,11 @@
                 <td>{{ dete.prezime }}</td>
                 <td>{{ dete.jmbg }}</td>
                 <td>{{ dete.datum_rodjenja.strftime('%d.%m.%Y') }}</td>
-                <td>{{ dete.pol or "-" }}</td>
                 <td>{{ dete.adresa or "-" }}</td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7">Trenutno nema registrovane dece.</td>
+                <td colspan="6">Trenutno nema registrovane dece.</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -42,4 +38,3 @@
 </section>
 
 {% endblock %}
-```

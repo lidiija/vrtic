@@ -223,3 +223,23 @@ CREATE TABLE IF NOT EXISTS najava_odsustva (
     CONSTRAINT fk_najava_dete
         FOREIGN KEY (sifra_deteta) REFERENCES dete(sifra_deteta)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- TABELA ZAHTEV REFUNDACIJE
+CREATE TABLE IF NOT EXISTS zahtev_refundacije (
+    sifra_zahteva VARCHAR(36) NOT NULL,
+    sifra_roditelja VARCHAR(36) NOT NULL,
+    sifra_deteta VARCHAR(36) NOT NULL,
+    razlog VARCHAR(100) NOT NULL,
+    obrazlozenje VARCHAR(1000) NOT NULL,
+    datum_podnosenja DATE NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'Na čekanju',
+    napomena_zaposlenog VARCHAR(500) DEFAULT NULL,
+    PRIMARY KEY (sifra_zahteva),
+    KEY (sifra_roditelja),
+    KEY (sifra_deteta),
+    CONSTRAINT zahtev_refundacije_ibfk_1
+        FOREIGN KEY (sifra_roditelja)
+        REFERENCES roditelj(sifra_roditelja),
+    CONSTRAINT zahtev_refundacije_ibfk_2
+        FOREIGN KEY (sifra_deteta)
+        REFERENCES dete(sifra_deteta)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

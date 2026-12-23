@@ -13,7 +13,7 @@ from models import (
     PrijavaZaUpis, Kapacitet, Zaposleni,
     OdlukaOUpisu, Ugovor, EvidencijaPrisustva,
     NajavaOdsustva, Faktura, Uplata, PrijavaUplate,
-    Refundacija, Korisnik
+    Refundacija,  Korisnik
 )
 
 load_dotenv()
@@ -86,7 +86,8 @@ def zastiti_administraciju():
         "finansije_roditelja",
         "prijava_deteta_roditelja",
         "prijavi_uplatu_roditelja",
-        "moji_ugovori"
+        "moji_ugovori",
+        "najava_odsustva_roditelja"
     }
 
     if request.endpoint is None or request.endpoint in javne_rute:
@@ -253,13 +254,25 @@ def roditelji():
 
 @app.route("/deca", methods=["GET"])
 def deca():
-    sva_deca = Dete.query.all()
+    sva_deca = (
+        Dete.query
+        .join(
+            PrijavaZaUpis,
+            Dete.sifra_deteta == PrijavaZaUpis.sifra_deteta
+        )
+        .join(
+            OdlukaOUpisu,
+            PrijavaZaUpis.sifra_prijave == OdlukaOUpisu.sifra_prijave
+        )
+        .filter(OdlukaOUpisu.status_odluke == "Odobrena")
+        .distinct()
+        .all()
+    )
 
     return render_template(
         "dete.html",
         deca=sva_deca
     )
-
 
 @app.route("/roditelj-dete", methods=["GET"])
 def roditelj_dete():
@@ -2477,11 +2490,6 @@ def prijava_deteta_roditelja():
         "prijava_deteta_roditelja.html",
         grupe=grupe
     )
-
-
-
-
-
     
     
 @app.route("/moj-portal")
