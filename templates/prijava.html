@@ -1,8 +1,7 @@
-
+```html
 {% extends "base.html" %}
 
 {% block content %}
-
 
 <section class="modules">
     <h2>Spisak prijava</h2>
@@ -44,17 +43,33 @@
                     {% endfor %}
                 </td>
 
-                <td>
-                    {{ prijava.datum_prijave.strftime('%d.%m.%Y') }}
-                </td>
+                <td>{{ prijava.datum_prijave.strftime('%d.%m.%Y') }}</td>
 
                 <td>{{ prijava.status_prijave }}</td>
 
                 <td>{{ prijava.napomena or "-" }}</td>
+
+                <td>
+                    {% for veza in veze %}
+                        {% if veza.sifra_roditelja == prijava.sifra_roditelja
+                              and veza.sifra_deteta == prijava.sifra_deteta
+                              and veza.dete.ime == "1"
+                              and veza.dete.prezime == "Markovic" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('obrisi_probno_dete') }}"
+                                  onsubmit="return confirm('Da li ste sigurni da želite da obrišete probni unos?');">
+
+                                <button type="submit">Obriši probni unos</button>
+                            </form>
+
+                        {% endif %}
+                    {% endfor %}
+                </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="6">Trenutno nema podnetih prijava.</td>
+                <td colspan="7">Trenutno nema podnetih prijava.</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -62,3 +77,4 @@
 </section>
 
 {% endblock %}
+```

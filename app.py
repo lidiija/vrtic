@@ -289,23 +289,11 @@ def prijave():
     sve_prijave = PrijavaZaUpis.query.all()
     veze = RoditeljDete.query.all()
 
-    print("UKUPNO PRIJAVA:", len(sve_prijave))
-
-    for p in sve_prijave:
-        print(
-            "PRIJAVA:",
-            p.sifra_prijave,
-            p.status_prijave,
-            p.sifra_deteta
-        )
-
     return render_template(
         "prijava.html",
         prijave=sve_prijave,
         veze=veze
     )
-
-
 
 @app.route("/kapaciteti", methods=["GET", "POST"])
 def kapaciteti():
@@ -333,11 +321,12 @@ def kapaciteti():
         return redirect(url_for("kapaciteti"))
 
     redosled_grupa = {
-         "jaslena grupa": 1,
-         "mlađa vaspitna grupa": 2,
-         "mladja vaspitna grupa": 2,
-         "srednja vaspitna grupa": 3,
-         "starija vaspitna grupa": 4
+        "jaslice": 1,
+        "mlađa": 2,
+        "srednja": 3,
+        "starija": 4,
+        "predškolska": 5,
+        "pripremna predškolska": 6
     }
 
     svi_kapaciteti = Kapacitet.query.all()
@@ -405,6 +394,7 @@ def ukloni_kapacitet():
     return redirect(url_for("kapaciteti"))
 
 
+
 @app.route("/zaposleni", methods=["GET", "POST"])
 def zaposleni():
     if request.method == "POST":
@@ -419,6 +409,22 @@ def zaposleni():
 
             if not ime or not prezime or not radno_mesto:
                 flash("Ime, prezime i radno mesto su obavezni.")
+                return redirect(url_for("zaposleni"))
+
+            # Provera imena
+            if not all(
+                karakter.isalpha() or karakter in " -"
+                for karakter in ime
+            ):
+                flash("Ime može sadržati samo slova, razmake i crtice.")
+                return redirect(url_for("zaposleni"))
+
+            # Provera prezimena
+            if not all(
+                karakter.isalpha() or karakter in " -"
+                for karakter in prezime
+            ):
+                flash("Prezime može sadržati samo slova, razmake i crtice.")
                 return redirect(url_for("zaposleni"))
 
             if len(jmbg) != 13 or not jmbg.isdigit():
@@ -1897,6 +1903,7 @@ def finansijski_izvestaji():
 
 
 
+
 @app.route("/registracija-roditelja", methods=["GET", "POST"])
 def registracija_roditelja():
     if request.method == "POST":
@@ -1911,6 +1918,22 @@ def registracija_roditelja():
 
         if not all([ime, prezime, jmbg, email, lozinka]):
             flash("Popunite sva obavezna polja.")
+            return redirect(url_for("registracija_roditelja"))
+
+        # Provera imena
+        if not all(
+            karakter.isalpha() or karakter in " -"
+            for karakter in ime
+        ):
+            flash("Ime može sadržati samo slova, razmake i crtice.")
+            return redirect(url_for("registracija_roditelja"))
+
+        # Provera prezimena
+        if not all(
+            karakter.isalpha() or karakter in " -"
+            for karakter in prezime
+        ):
+            flash("Prezime može sadržati samo slova, razmake i crtice.")
             return redirect(url_for("registracija_roditelja"))
 
         if len(jmbg) != 13 or not jmbg.isdigit():
@@ -2228,6 +2251,7 @@ def finansije_roditelja():
 
 
 
+
 @app.route("/prijavi-dete", methods=["GET", "POST"])
 @roditelj_required
 def prijava_deteta_roditelja():
@@ -2271,6 +2295,22 @@ def prijava_deteta_roditelja():
                 flash("Popunite sva obavezna polja.")
                 return redirect(url_for("prijava_deteta_roditelja"))
 
+            # Provera imena deteta
+            if not all(
+                karakter.isalpha() or karakter in " -"
+                for karakter in ime
+            ):
+                flash("Ime deteta može sadržati samo slova, razmake i crtice.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
+            # Provera prezimena deteta
+            if not all(
+                karakter.isalpha() or karakter in " -"
+                for karakter in prezime
+            ):
+                flash("Prezime deteta može sadržati samo slova, razmake i crtice.")
+                return redirect(url_for("prijava_deteta_roditelja"))
+
             if len(jmbg) != 13 or not jmbg.isdigit():
                 flash("JMBG deteta mora imati 13 cifara.")
                 return redirect(url_for("prijava_deteta_roditelja"))
@@ -2279,7 +2319,6 @@ def prijava_deteta_roditelja():
                 flash("Izabrani pol nije ispravan.")
                 return redirect(url_for("prijava_deteta_roditelja"))
 
-            # Datum se unosi u formatu dd.mm.gggg.
             datum_rodjenja = datetime.strptime(
                 datum_unos, "%d.%m.%Y."
             ).date()
@@ -2375,7 +2414,6 @@ def prijava_deteta_roditelja():
                 )
                 return redirect(url_for("prijava_deteta_roditelja"))
 
-            # Brojimo prijave koje su dodeljene zaposlenima.
             broj_prijava = (
                 db.session.query(
                     PrijavaZaUpis.sifra_zaposlenog,
@@ -2389,8 +2427,6 @@ def prijava_deteta_roditelja():
                 .subquery()
             )
 
-            # Prijave se dodeljuju vaspitačima,
-            # pedagogu i sekretarici.
             zaposleni = (
                 Zaposleni.query
                 .filter(
@@ -2418,7 +2454,6 @@ def prijava_deteta_roditelja():
                 )
                 return redirect(url_for("prijava_deteta_roditelja"))
 
-            # Ako dete ne postoji, kreiramo novi zapis.
             if dete is None:
                 dete = Dete(
                     ime=ime,
@@ -2432,7 +2467,6 @@ def prijava_deteta_roditelja():
                 db.session.add(dete)
                 db.session.flush()
 
-            # Povezujemo dete sa roditeljem.
             veza = db.session.get(
                 RoditeljDete,
                 (roditelj.sifra_roditelja, dete.sifra_deteta)
@@ -2447,7 +2481,6 @@ def prijava_deteta_roditelja():
                 )
                 db.session.flush()
 
-            # Kreiramo prijavu za upis.
             nova_prijava = PrijavaZaUpis(
                 sifra_roditelja=roditelj.sifra_roditelja,
                 sifra_deteta=dete.sifra_deteta,
@@ -2490,7 +2523,7 @@ def prijava_deteta_roditelja():
         "prijava_deteta_roditelja.html",
         grupe=grupe
     )
-    
+
     
 @app.route("/moj-portal")
 @roditelj_required
