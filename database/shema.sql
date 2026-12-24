@@ -1,4 +1,4 @@
--- BAZA PODATAKA: VRTIC
+
 
 CREATE DATABASE IF NOT EXISTS vrtic
 CHARACTER SET utf8mb4
@@ -9,7 +9,7 @@ USE vrtic;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+00:00";
 
--- TABELA DETE
+
 CREATE TABLE IF NOT EXISTS dete (
     sifra_deteta VARCHAR(36) NOT NULL,
     ime VARCHAR(50) NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS dete (
     UNIQUE KEY jmbg (jmbg)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA RODITELJ
+
 CREATE TABLE IF NOT EXISTS roditelj (
     sifra_roditelja VARCHAR(36) NOT NULL,
     broj_roditelja INT NOT NULL AUTO_INCREMENT,
@@ -37,7 +37,6 @@ CREATE TABLE IF NOT EXISTS roditelj (
     UNIQUE KEY jmbg (jmbg)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA RODITELJ_DETE
 CREATE TABLE IF NOT EXISTS roditelj_dete (
     sifra_roditelja VARCHAR(36) NOT NULL,
     sifra_deteta VARCHAR(36) NOT NULL,
@@ -49,7 +48,7 @@ CREATE TABLE IF NOT EXISTS roditelj_dete (
         FOREIGN KEY (sifra_deteta) REFERENCES dete(sifra_deteta)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA ZAPOSLENI
+
 CREATE TABLE IF NOT EXISTS zaposleni (
     sifra_zaposlenog VARCHAR(36) NOT NULL,
     ime VARCHAR(50) NOT NULL,
@@ -62,7 +61,7 @@ CREATE TABLE IF NOT EXISTS zaposleni (
     UNIQUE KEY jmbg (jmbg)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA KORISNIK
+
 CREATE TABLE IF NOT EXISTS korisnik (
     sifra_korisnika VARCHAR(36) NOT NULL,
     email VARCHAR(100) NOT NULL,
@@ -80,7 +79,7 @@ CREATE TABLE IF NOT EXISTS korisnik (
         FOREIGN KEY (sifra_zaposlenog) REFERENCES zaposleni(sifra_zaposlenog)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA KAPACITET
+
 CREATE TABLE IF NOT EXISTS kapacitet (
     sifra_kapaciteta VARCHAR(36) NOT NULL,
     naziv_grupe VARCHAR(100) NOT NULL,
@@ -89,7 +88,7 @@ CREATE TABLE IF NOT EXISTS kapacitet (
     PRIMARY KEY (sifra_kapaciteta)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA PRIJAVA ZA UPIS
+
 CREATE TABLE IF NOT EXISTS prijava_za_upis (
     sifra_prijave VARCHAR(36) NOT NULL,
     sifra_roditelja VARCHAR(36) NOT NULL,
@@ -112,7 +111,7 @@ CREATE TABLE IF NOT EXISTS prijava_za_upis (
         FOREIGN KEY (sifra_zaposlenog) REFERENCES zaposleni(sifra_zaposlenog)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA ODLUKA O UPISU
+
 CREATE TABLE IF NOT EXISTS odluka_o_upisu (
     sifra_odluke VARCHAR(36) NOT NULL,
     sifra_prijave VARCHAR(36) NOT NULL,
@@ -126,7 +125,7 @@ CREATE TABLE IF NOT EXISTS odluka_o_upisu (
         FOREIGN KEY (sifra_prijave) REFERENCES prijava_za_upis(sifra_prijave)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA UGOVOR
+
 CREATE TABLE IF NOT EXISTS ugovor (
     sifra_ugovora VARCHAR(36) NOT NULL,
     sifra_odluke VARCHAR(36) NOT NULL,
@@ -141,7 +140,6 @@ CREATE TABLE IF NOT EXISTS ugovor (
         FOREIGN KEY (sifra_odluke) REFERENCES odluka_o_upisu(sifra_odluke)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA FAKTURA
 CREATE TABLE IF NOT EXISTS faktura (
     sifra_fakture VARCHAR(36) NOT NULL,
     broj_fakture INT NOT NULL AUTO_INCREMENT,
@@ -157,7 +155,7 @@ CREATE TABLE IF NOT EXISTS faktura (
         FOREIGN KEY (sifra_ugovora) REFERENCES ugovor(sifra_ugovora)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA UPLATA
+
 CREATE TABLE IF NOT EXISTS uplata (
     sifra_uplate VARCHAR(36) NOT NULL,
     broj_uplate INT NOT NULL AUTO_INCREMENT,
@@ -171,7 +169,7 @@ CREATE TABLE IF NOT EXISTS uplata (
         FOREIGN KEY (sifra_fakture) REFERENCES faktura(sifra_fakture)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA REFUNDACIJA
+
 CREATE TABLE IF NOT EXISTS refundacija (
     sifra_refundacije VARCHAR(36) NOT NULL,
     broj_refundacije INT NOT NULL AUTO_INCREMENT,
@@ -199,7 +197,7 @@ CREATE TABLE IF NOT EXISTS prijava_uplate (
         FOREIGN KEY (sifra_fakture) REFERENCES faktura(sifra_fakture)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA EVIDENCIJA PRISUSTVA
+
 CREATE TABLE IF NOT EXISTS evidencija_prisustva (
     sifra_evidencije VARCHAR(36) NOT NULL,
     sifra_deteta VARCHAR(36) NOT NULL,
@@ -211,7 +209,7 @@ CREATE TABLE IF NOT EXISTS evidencija_prisustva (
         FOREIGN KEY (sifra_deteta) REFERENCES dete(sifra_deteta)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- TABELA NAJAVA ODSUSTVA
+
 CREATE TABLE IF NOT EXISTS najava_odsustva (
     sifra_najave VARCHAR(36) NOT NULL,
     sifra_deteta VARCHAR(36) NOT NULL,
@@ -223,7 +221,7 @@ CREATE TABLE IF NOT EXISTS najava_odsustva (
     CONSTRAINT fk_najava_dete
         FOREIGN KEY (sifra_deteta) REFERENCES dete(sifra_deteta)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
--- TABELA ZAHTEV REFUNDACIJE
+
 CREATE TABLE IF NOT EXISTS zahtev_refundacije (
     sifra_zahteva VARCHAR(36) NOT NULL,
     sifra_roditelja VARCHAR(36) NOT NULL,

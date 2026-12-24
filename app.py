@@ -41,6 +41,7 @@ def zaposleni_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+
 def roditelj_prijavljen():
     return (
         "korisnik_id" in session
